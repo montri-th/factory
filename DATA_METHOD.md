@@ -205,3 +205,17 @@ npm test
 The CSV exports are read from the research master (tabs listed in §1) and the DIW open-data portal, and stay outside the
 repository. Changes to names, links, statuses or classes are made in the research sheet itself, then re-exported and rebuilt —
 never patched in `data/`.
+
+## 11. Factories started and closed over time (0.10.0, time-series plan TS-11)
+
+| File | Measure | Areas | Months |
+| --- | --- | --- | --- |
+| `data/trend/factory-flows.json` | registrations started (above the line) and closed (below), and the net | the country, 77 provinces, 657 districts | 2023-08 – 2025-04 (21 months); `not_yet` 2025-05 – 2026-11 for the country and provinces |
+| `data/trend/factory-flow-workers.json` | workers of the registrations started and closed, and the net | same | same |
+| `data/trend/factory-expansions.json` | registrations that expanded (bars of their own, never in the net) | the areas production names | same |
+
+- **Source.** CityMETER production's factory register events per month and area (DIW): started = เริ่มประกอบกิจการ, closed = เลิก (the source's จำหน่ายทะเบียน), expanded = ขยายกิจการ; every answer's route without host, bytes, SHA-256 and time are in `data/trend/factory-trend-receipts.json`. Over the window the country records 2,430 factories started with 85,449 workers.
+- **States.** A month without a row is `no_data`, not 0: production lists a month only where it counted something, and nothing confirms the empty months. The net is drawn only where both parts are measured.
+- **Districts.** By code from production's district answers (the hub's crosswalk), never by point-in-polygon. Where the districts of a province add up to more than the province (Nakhon Si Thammarat: 2023-08, 2023-09, 2023-10, 2024-01, 2024-03, 2024-05, 2024-09, 2025-01; Bangkok closures 2024-03), the province keeps its figure and the districts are withheld (`suppressed`). Where they add up to less, the difference is factories without a district (listed in the receipts).
+- **Not used.** Production's `active` status (its monthly change follows the previous month's closures and never adds the starts: a cohort, not a stock), and the research master's MOI monthly status aggregates (§8).
+- **Reading.** The shared trend panel compares the latest 12 months with the 12 before when at least 22 of the 24 are measured; with 21 measured months every reading says «ข้อมูลยังไม่พอ» for now and prints the latest month. Starts minus closures is a change in the register, not jobs created or lost.

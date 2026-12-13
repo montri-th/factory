@@ -102,17 +102,28 @@ const CLASS_SOURCE = Object.freeze({2: 'DIW_factype2', 3: 'DIW_factype3'});
  * `data-prov`, its word for screen readers), then the method link. The estate register and the terrain sources join
  * the source part when the view shows them.
  */
-export function provenance(ctx = {}, boundary = '', {terrain = false, estates = false, outlines = '', site = null} = {}) {
+export function provenance(ctx = {}, boundary = '', {terrain = false, estates = false, outlines = '', site = null, trend = ''} = {}) {
   const meta = ctx.meta || {};
   const sources = ['ทะเบียน กรอ. นอกนิคมอุตสาหกรรม', 'อก.',
     estates ? `ทะเบียนนิคมและสวนอุตสาหกรรม (งานวิจัย ${thaiDate(meta.context?.estates?.checkedOn || '')})`.replace(' ()', '') : '',
     outlines ? `ขอบเขต OpenStreetMap (${thaiDate(outlines)})` : '',
     site ? `กรอบโรงงาน OpenStreetMap (${thaiDate(site.osmOn || site.on || '')})`.replace(' ()', '') : '',
-    terrain ? `SRTM 30 ม. (2543)${ctx.osmDate ? ` · OSM ${thaiDate(ctx.osmDate)}` : ''}` : ''].filter(Boolean);
+    terrain ? `SRTM 30 ม. (2543)${ctx.osmDate ? ` · OSM ${thaiDate(ctx.osmDate)}` : ''}` : '',
+    // Over time (TS-11): the trend files name their own source and the day they were read.
+    trend].filter(Boolean);
   return `<p class="hint panel-foot provenance"><span class="prov-part" data-prov="dataset">${pic('dataset')}<span class="sr-only">ชุดข้อมูล </span>CityMETER Factory · ${esc(SCOPE.short)}</span> <span class="prov-part" data-prov="source"><span class="sr-only">แหล่ง</span>จาก ${esc(sources.join(' · '))}</span><span class="prov-part" data-prov="date">${pic('date')}<span class="sr-only">ตรวจ </span>${esc(thaiDate(meta.checkedOn || ''))}</span><span class="prov-part" data-prov="boundary">${pic('area')}<span class="sr-only">ขอบเขต </span>${esc(boundary)}</span><span class="prov-part prov-method"><a href="${METHOD_URL}" target="_blank" rel="noopener">วิธีนับ</a></span></p>`;
 }
 
 /* ---------- shared fragments ---------- */
+
+/**
+ * Over time (TS-11): the readings js/trend-view.js composed for this place, under one heading named for the measure.
+ * Nothing when the view has none (a narrowing filter, or the files not loaded yet).
+ */
+export const trendSection = ctx => (ctx?.trend?.html
+  ? `<section class="panel-section trend-section"><div class="section-heading">${heading('factory', ctx.unit?.id === 'count' ? 'โรงงานเริ่มและเลิกรายเดือน' : 'คนงานของโรงงานที่เริ่มและเลิกรายเดือน')}<span class="hint">${esc(ctx.unit?.id === 'count' ? 'แห่ง' : 'คน')}</span></div>${ctx.trend.html}</section>`
+  : '');
+const trendOf = ctx => (ctx?.trend?.html ? ctx.trend.source : '');
 
 /** Bars per industry family in the family's series colour + shape cue; value = the measure. */
 function familyBars(byGroup, unit) {
@@ -331,7 +342,7 @@ export function renderOverview({insight, summary, overview, focusMode = 'auto', 
   const sizes = overview.count ? `<section class="panel-section"><div class="section-heading">${heading('workers', 'ขนาดตามคนงาน')}<span class="hint">ทะเบียน</span></div>${sizeBars(overview.sizes)}${lensLine(overview.lens, scopeText)}</section>` : '';
   const classes = classSection(overview.classes, overview.count);
   const estates = estatesSection(overview.estates, {province, ctx});
-  return `${aha}${metrics}${provinceList}${ranking}${mix}${groups}${sizes}${classes}${estates}${actionBar({kind: 'overview', province: province ? provinceName(province) : ''})}${provenance(ctx, scopeText, {estates: Boolean(estates)})}`;
+  return `${aha}${metrics}${provinceList}${ranking}${trendSection(ctx)}${mix}${groups}${sizes}${classes}${estates}${actionBar({kind: 'overview', province: province ? provinceName(province) : ''})}${provenance(ctx, scopeText, {estates: Boolean(estates), trend: trendOf(ctx)})}`;
 }
 
 /* ---------- Empty selections (EVID-05) ---------- */
@@ -374,15 +385,15 @@ export function renderArea(p, classOf, ctx = {}) {
 `;
   const boundary = `${place} ${prov}`;
   const estates = estatesSection(p.estates, {province: a.province, ctx});
-  if (!p.count) return `${head}${estates}${provenance(ctx, boundary, {estates: Boolean(estates)})}`;
+  if (!p.count) return `${head}${trendSection(ctx)}${estates}${provenance(ctx, boundary, {estates: Boolean(estates), trend: trendOf(ctx)})}`;
   const big = p.big ? `<p class="fact-line" title="ทะเบียนที่มีคนงานตั้งแต่ 1,000 คน">${pic('workers', 'fact-icon')}1,000 คนขึ้นไป ${nw(`${num(p.big)} ทะเบียน`)}</p>` : '';
-  return `${head}    <section class="panel-section"><div class="section-heading">${heading('segment', 'อุตสาหกรรม')}<span class="hint">${esc(unit.one)}</span></div>${familyBars(p.byGroup, unit)}</section>
+  return `${head}${trendSection(ctx)}    <section class="panel-section"><div class="section-heading">${heading('segment', 'อุตสาหกรรม')}<span class="hint">${esc(unit.one)}</span></div>${familyBars(p.byGroup, unit)}</section>
     ${p.industries.length ? `<section class="panel-section"><div class="section-heading">${heading('factory', 'กลุ่มอุตสาหกรรม กรอ.')}<span class="hint">${esc(unit.one)}</span></div>${industryBars(p.industries.slice(0, 6), unit)}</section>` : ''}
     <section class="panel-section"><div class="section-heading">${heading('workers', 'ขนาดตามคนงาน')}<span class="hint">ทะเบียน</span></div>${sizeBars(p.sizes)}${lensLine(p.lens, place)}${big}</section>
     <section class="panel-section"><div class="section-heading">${heading('factory', 'โรงงาน')}<span class="hint">เรียงตามคนงาน</span></div>${factoryList(p.rows.slice(0, listLimit))}
       ${p.count > listLimit ? moreButton(p.count) : ''}</section>
     ${classSection(p.classes, p.count)}${estates}
-    ${provenance(ctx, boundary, {estates: Boolean(estates)})}`;
+    ${provenance(ctx, boundary, {estates: Boolean(estates), trend: trendOf(ctx)})}`;
 }
 
 /* ---------- Building (display-time spatial join) ---------- */

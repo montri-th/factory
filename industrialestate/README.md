@@ -5,6 +5,7 @@
 - เดโม (GitHub Pages): https://montri-th.github.io/factory/industrialestate/ · English: `?lang=en`
 - เดโม (CityMETER Pages): https://citymeter.pages.dev/industrialestate/
 - เดโมคู่กัน: CityMETER Factory — https://montri-th.github.io/factory/ (นิคมเดียวกันเปิดได้ทั้งสองทาง)
+- รุ่น 1.4.0 · 13 ธันวาคม 2569 · แผงจังหวัดและแผงนิคมมีโรงงานเริ่มและเลิกรายเดือนของจังหวัด (จากไฟล์ของ CityMETER Factory · `DATA_METHOD.md` ข้อ 8)
 - สถานะ: ต้นแบบสาธารณะสำหรับทดลองและพัฒนาต่อ (noindex) ไม่ใช่ CityMETER ฉบับใช้งานจริง
 
 > ชุดข้อมูล CityMETER Industrial Estate · จาก ทะเบียนวิจัยนิคม สวน และเขตอุตสาหกรรม · ทำเนียบ กนอ. 4 พ.ย. 2569 · ขอบเขต OpenStreetMap 25 ต.ค. 2569 · ตรวจ 26 ต.ค. 2569 · ขอบเขต จังหวัดตามแหล่ง · วิธีนับ: `DATA_METHOD.md`

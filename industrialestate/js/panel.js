@@ -57,15 +57,22 @@ export function logoMark(e, {size = 'md', base = ''} = {}) {
 }
 
 /** One provenance line per view: dataset · source · date · boundary, then the method. */
-export function provenance(meta, {boundary = '', factory = false, directory = true} = {}) {
+export function provenance(meta, {boundary = '', factory = false, directory = true, trend = ''} = {}) {
   const sources = [T('ทะเบียนวิจัยนิคม สวน และเขตอุตสาหกรรม', 'industrial-estate research register'),
     directory ? T(`ทำเนียบ กนอ. ${dateText(meta.directorySnapshotOn)}`, `IEAT directory ${dateText(meta.directorySnapshotOn)}`) : '',
     T(`ขอบเขต OpenStreetMap ${dateText(meta.osmSnapshotOn)}`, `OpenStreetMap outlines ${dateText(meta.osmSnapshotOn)}`),
-    factory ? T('CityMETER Factory (ทะเบียน กรอ. นอกนิคม · อก.)', 'CityMETER Factory (DIW registers outside estates · MOI)') : ''].filter(Boolean);
+    factory ? T('CityMETER Factory (ทะเบียน กรอ. นอกนิคม · อก.)', 'CityMETER Factory (DIW registers outside estates · MOI)') : '',
+    // Over time (TS-11): CityMETER Factory's monthly file names its own source and the day it was read.
+    trend].filter(Boolean);
   return `<p class="hint panel-foot provenance"><span class="prov-part" data-prov="dataset">${pic('dataset')}<span class="sr-only">${T('ชุดข้อมูล ', 'Dataset ')}</span>CityMETER Industrial Estate</span> <span class="prov-part" data-prov="source"><span class="sr-only">${T('แหล่ง', 'Source')}</span>${T('จาก', 'from')} ${esc(sources.join(' · '))}</span><span class="prov-part" data-prov="date">${pic('date')}<span class="sr-only">${T('ตรวจ ', 'Checked ')}</span>${esc(dateText(meta.catalogCheckedOn))}</span><span class="prov-part" data-prov="boundary">${pic('area')}<span class="sr-only">${T('ขอบเขต ', 'Boundary ')}</span>${esc(boundary)}</span><span class="prov-part prov-method"><a href="${METHOD_URL}" target="_blank" rel="noopener">${T('วิธีนับ', 'Method')}</a></span></p>`;
 }
 
 /* ---------- fragments ---------- */
+
+/** Over time (TS-11): the province's factories started and closed by month (js/trend-view.js), or nothing. */
+export const flowsSection = (ctx, code) => (ctx.flows?.html
+  ? `<section class="trend-section" aria-labelledby="tr-flows">${heading('factory', T(`โรงงานเริ่มและเลิกรายเดือนใน${provinceName(code)}`, `Factories started and closed by month in ${provinceName(code)}`), 'tr-flows')}${ctx.flows.html}</section>`
+  : '');
 
 /** Bars of records per province (source label); a row opens the province. */
 function provinceBars(provinces, {max = 8} = {}) {
@@ -154,8 +161,9 @@ export function renderProvince(ctx) {
       </div>
     </div>
     <section aria-labelledby="pv-list">${heading('estate', T('นิคม สวน และเขตอุตสาหกรรม', 'Estates, parks and zones'), 'pv-list')}${estateList(estates, {base, ramp})}</section>
+    ${flowsSection(ctx, code)}
     ${actionBar({kind: 'province', province: name})}
-    ${provenance(meta, {boundary: T(`จังหวัด${name}ตามแหล่ง`, `${name} as the source labels it`)})}`;
+    ${provenance(meta, {boundary: T(`จังหวัด${name}ตามแหล่ง`, `${name} as the source labels it`), trend: ctx.flows?.source || ''})}`;
 }
 
 /** One record: logo and developer, type, listings, name candidates, the around-estate set, the outline, links. */
@@ -208,9 +216,10 @@ export function renderEstate(ctx) {
     ${head}
     ${aroundHTML}
     ${dirHTML}
+    ${flowsSection(ctx, e.province)}
     ${actionBar({kind: 'estate', estate: e})}
     <details class="source-details"><summary>${T('ที่มาและขอบเขต', 'Sources and outline')}</summary><dl class="facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></details>
-    ${provenance(meta, {factory: Boolean(e.around), boundary: e.outline ? T(`ขอบเขต OSM ${e.boundary.osm}${e.boundary.parts ? ` +${e.boundary.parts.length - 1}` : ''}`, `OSM outline ${e.boundary.osm}${e.boundary.parts ? ` +${e.boundary.parts.length - 1}` : ''}`) : e.context ? T(`พื้นที่บริบท OSM ${e.boundary.osm}`, `OSM context area ${e.boundary.osm}`) : T(`จังหวัด${provinceName(e.province)}ตามแหล่ง`, `${provinceName(e.province)} as the source labels it`)})}`;
+    ${provenance(meta, {factory: Boolean(e.around), trend: ctx.flows?.source || '', boundary: e.outline ? T(`ขอบเขต OSM ${e.boundary.osm}${e.boundary.parts ? ` +${e.boundary.parts.length - 1}` : ''}`, `OSM outline ${e.boundary.osm}${e.boundary.parts ? ` +${e.boundary.parts.length - 1}` : ''}`) : e.context ? T(`พื้นที่บริบท OSM ${e.boundary.osm}`, `OSM context area ${e.boundary.osm}`) : T(`จังหวัด${provinceName(e.province)}ตามแหล่ง`, `${provinceName(e.province)} as the source labels it`)})}`;
 }
 
 /** Around-estate set: registrations and workers within 3 km (CityMETER Factory), families as bars, a link to Factory. */

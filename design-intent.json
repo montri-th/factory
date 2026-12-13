@@ -1,7 +1,7 @@
 {
   "artifact": "CityMETER Factory — 3D-first, district-first map of DIW-reported workers at every core factory registration of the research master (DIW registry outside IEAT industrial estates and MOI-operating registrations) across Thailand, with official industry groups, worker bands and the 95+ lens, functional classes, the industrial-area register as context and a nearby set per registration",
-  "productVersion": "0.9.13",
-  "updatedOn": "2026-11-10",
+  "productVersion": "0.10.0",
+  "updatedOn": "2026-12-13",
   "ldsVersion": "0.9.7",
   "release": "v0.9.7-owner.1",
   "revision": "standalone-0.9.7-r1",
@@ -35,6 +35,7 @@
   "geometryAndMetricContract": "one row per symbol, only rows with a published point (inside the registration’s own district); membership = production district matched at build time (row.admin: name · province); totals only (workers or registrations); outlines per province on demand",
   "accessibility": [
     "native form labels and disclosure",
+    "trend charts (citymeter-shell 0.7.2 trend.js + trend.css): started above the line and closed below in series colours from the theme tokens of landometer-series-10-v8, told apart also by side of the line and named in the legend; the net is a line; a month without a row is a hatched no-data mark, never a 0 bar; every chart has its table behind ดูเป็นตาราง; range chips are 44 px targets; no text inside the SVG",
     "visible focus on every control including pins, area labels and chart marks",
     "keyboard pin tour (arrow keys) at detail zoom, excluding quiet context dots",
     "roving tablist for the chart views",
