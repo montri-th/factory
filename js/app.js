@@ -74,7 +74,8 @@ import {rampLegendHTML} from './scales.js';
 import {cueMarkup} from './cues.js';
 import {installFactoryLabels} from './labels.js';
 import {installTerrain, terrainFacts, terrainChips, TERRAIN} from './shell/terrain.js';
-import {createCodec, createNavigator} from './shell/url.js';
+import {createCodec, createNavigator, parseTime} from './shell/url.js';
+import {TREND_FILES, filesFor, trendAt, trendBlocks, trendSource, validTrend} from './trend-view.js';
 import {pageTitle} from './shell/title.js';
 import {DEMOS, demoUrl} from './shell/datasets.js';
 import {LANG} from './shell/i18n.js';
@@ -110,6 +111,9 @@ const state = {
   estates: null, estateLayers: null,
   // Factory sites (js/sites.js, release 0.7.0): how many registrations carry one (data/factory-sites.json).
   sites: 0,
+  // Over time (TS-11, release 0.10.0): the trend files by key, loaded the first time a view shows them; the range chip
+  // the reader chose; `t`, the period the address names (yyyy-mm, Christian era), kept in the address, marked on charts.
+  trend: {docs: {}, loading: new Set(), failed: new Set()}, trendChip: '', t: '',
 };
 
 /* ---------- address (citymeter-shell, js/shell/url.js) ---------- */
@@ -173,6 +177,7 @@ function saveURL() {
   if (state.panel.mode === 'factory' && state.panel.id) p.set('factory', state.panel.id);
   if (state.panel.mode === 'estate' && state.panel.id) p.set('estate', state.panel.id);
   if (!state.view3d) p.set('view3d', '0');
+  if (state.t) p.set('t', state.t);
   // A building view has no address of its own: the address stays on what it was opened from.
   if (state.panel.mode !== 'building') nav.commit(p);
 }
@@ -397,11 +402,56 @@ function explicitInsight() {
     workers: state.rows.reduce((s, r) => s + (r.workers || 0), 0), industry: familyShares(state.rows, state.data.families, state.metric, 3)};
 }
 
+/* ---------- over time (TS-11) ---------- */
+/** The name a trend file's area reads under: ประเทศไทย, the province, เขต/อำเภอ and the district (English where it exists). */
+function trendName(at, lang = LANG) {
+  if (at === 'TH') return lang === 'en' ? 'Thailand' : 'ประเทศไทย';
+  const [code, , district] = at.split('/');
+  if (!district) { const p = provinceByCode(code); return (lang === 'en' ? p?.en : p?.th) || code; }
+  const a = areaById(district);
+  if (!a) return at;
+  return lang === 'en' && a.nameEn ? a.nameEn : `${areaWord(a.province)}${a.name}`;
+}
+/**
+ * The trend readings for the overview (the country, or the province of the filter) or a district, with the source for
+ * the provenance line. Only without a narrowing filter: the files count every registration of production's register.
+ */
+function trendCtx(ctx, area) {
+  if (ctx.filtered) return null;
+  const keys = filesFor(state.metric);
+  const missing = keys.filter(k => !state.trend.docs[k]);
+  if (missing.length) { missing.forEach(loadTrend); if (!state.trend.docs[keys[0]]) return null; }
+  const at = trendAt({province: area ? '' : values().province, area});
+  const html = trendBlocks(state.trend.docs, at, {metric: state.metric, chip: state.trendChip, t: state.t, nameOf: trendName, lang: LANG});
+  return html ? {html, source: trendSource(state.trend.docs[keys[0]], LANG)} : null;
+}
+/** Fetch one file once; a failure is said once (`trend`) and the views go on without it. */
+function loadTrend(key) {
+  const t = state.trend;
+  if (t.docs[key] || t.loading.has(key) || t.failed.has(key)) return;
+  t.loading.add(key);
+  fetchJSON(`${TREND_FILES[key]}${RELEASE ? `?v=${RELEASE}` : ''}`, {timeout: 90000})
+    .then(doc => {
+      if (!validTrend(doc, key)) throw new Error(`Invalid trend file ${key}`);
+      t.docs[key] = doc;
+      renderPanel();
+    })
+    .catch(e => { t.failed.add(key); partial('trend'); console.warn('trend', e); })
+    .finally(() => t.loading.delete(key));
+}
+/** A range chip: redraw the readings with that range and keep the keyboard on the chip pressed. */
+function setTrendChip(chip) {
+  state.trendChip = chip;
+  renderPanel();
+  document.querySelector(`#panel-view [data-trend-chip="${CSS.escape(chip)}"]`)?.focus({preventScroll: true});
+}
+
 function renderPanel(summary = summarize(state.rows)) {
   const view = $('panel-view');
   const {mode, id} = state.panel;
   renderCrumbs();
   const families = state.data.families, ctx = panelCtx(), metric = state.metric;
+  if (mode === 'area' || mode === 'overview') ctx.trend = trendCtx(ctx, mode === 'area' ? areaById(id) : null);
   const context = {classes: state.data.classes, estates: state.data.estates};
   let html = '';
   if (mode === 'area') html = renderArea(buildAreaProfile(state.scopeRows, id, state.index, families, {metric, ...context}), countClassOf, ctx);
@@ -980,6 +1030,8 @@ function syncMetricSwitch() {
 }
 
 function onPanelAction(event) {
+  const chip = event.target.closest('[data-trend-chip]');
+  if (chip) { setTrendChip(chip.dataset.trendChip); return; }
   const target = event.target.closest('[data-action]');
   if (!target) return;
   const {action, id, value} = target.dataset;
@@ -1951,6 +2003,7 @@ function restoreFromURL() {
   if (areas === 'all') { state.autoFocus = false; state.focusAreaIds = []; }
   else state.focusAreaIds = [...new Set(areas.split(','))].filter(id => areaById(id)).slice(0, 3);
   state.view3d = p.get('view3d') !== '0';
+  state.t = p.get('t') && parseTime(p.get('t')) ? p.get('t') : '';
   if (state.selectedArea) state.panel = {mode: 'area', id: state.selectedArea};
   const factory = p.get('factory') && rowById(p.get('factory'));
   if (factory) state.panel = {mode: 'factory', id: factory.id};
@@ -1962,7 +2015,7 @@ function restoreFromURL() {
 /** Browser back / forward (citymeter-shell): show the level the restored address names. */
 function restoreFromHistory() {
   for (const f of FIELDS) $(f).value = '';
-  Object.assign(state, {view: 'areas', metric: 'workers', selectedArea: '', focusAreaIds: [], autoFocus: true, panel: overviewPanel(), history: [], buildingSel: null});
+  Object.assign(state, {view: 'areas', metric: 'workers', selectedArea: '', focusAreaIds: [], autoFocus: true, panel: overviewPanel(), history: [], buildingSel: null, t: ''});
   restoreFromURL();
   $('toggle-3d').setAttribute('aria-pressed', String(state.view3d));
   update({fit: true});
@@ -2064,6 +2117,7 @@ const PARTIAL = {
   'basemap': ['แผนที่ฐาน', 'ถนน แหล่งน้ำ และอาคารพื้นหลังอาจไม่แสดง ข้อมูลในแผงและตารางยังใช้ได้', 'Basemap', 'Roads, water and background buildings may be missing; the panel and the table still work'],
   'data/estate-context.json': ['บริบทนิคมอุตสาหกรรม', 'ไม่แสดงขอบและข้อมูลของนิคมอุตสาหกรรม', 'Industrial-estate context', 'Estate outlines and estate facts are not shown'],
   'data/factory-sites.json': ['พื้นที่โรงงาน', 'หน้าโรงงานแสดงเฉพาะอาคารใกล้หมุด ไม่แสดงทั้งพื้นที่โรงงาน', 'Factory sites', 'A factory page shows the building at its pin only, not the whole site'],
+  'trend': ['โรงงานเริ่มและเลิกรายเดือน', 'ไม่แสดงกราฟรายเดือนย้อนหลัง ตัวเลขในแผงยังครบ', 'Factories started and closed by month', 'The monthly history is not shown; the figures in the panel are complete'],
 };
 function partial(key) {
   const words = PARTIAL[key];

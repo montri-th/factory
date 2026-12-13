@@ -18,6 +18,7 @@
  * (js/shell/url.js), with a browser history entry per level (the back button goes up a level).
  */
 import {registerDataNames, keepNames} from './lang.js';
+import {FLOWS_URL, validFlows, provinceFlows, flowsSource} from './trend-view.js';
 import {EN, T, decodeData, filterEstates, summarize, ahaOf, estateRamp, developerGroups, catalogueOrder, provinceByCode, provinceName,
   nameOf, typeOf, aroundRows, directoryRows, aroundRadius, shortLabel, FAMILY_IDS, EEC, FILTERS, partialOutline} from './model.js';
 import {renderOverview, renderProvince, renderEstate, renderDirectory, renderFilterChips, estateList, esc, num, pct, dateText, provenance} from './panel.js';
@@ -144,6 +145,24 @@ function renderCrumbs() {
 
 function panelBase() { return ''; }
 
+/* ---------- over time (TS-11) ---------- */
+const flowsState = {doc: null, loading: false, failed: false, chip: ''};
+/** The province's block and source for a view, or null; starts the one load it needs. */
+function flowsCtx(code) {
+  if (!flowsState.doc) { loadFlows(); return null; }
+  const nameOf = at => (at === 'TH' ? T('ประเทศไทย', 'Thailand') : provinceName(at));
+  const html = provinceFlows(flowsState.doc, code, {chip: flowsState.chip, nameOf, lang: EN ? 'en' : 'th'});
+  return html ? {html, source: flowsSource(flowsState.doc, EN ? 'en' : 'th')} : null;
+}
+function loadFlows() {
+  if (flowsState.doc || flowsState.loading || flowsState.failed) return;
+  flowsState.loading = true;
+  fetchJSON(`${FLOWS_URL}?v=${RELEASE}`, {timeout: 90000})
+    .then(doc => { if (!validFlows(doc)) throw new Error('Invalid trend file'); flowsState.doc = doc; if (state.panel.mode === 'estate' || state.panel.mode === 'province') renderPanel(); })
+    .catch(e => { flowsState.failed = true; partial('trend'); console.warn('trend', e); })
+    .finally(() => { flowsState.loading = false; });
+}
+
 function renderPanel() {
   const meta = state.data.meta;
   const view = $('panel-view');
@@ -154,13 +173,13 @@ function renderPanel() {
     if (!e) { state.panel = overviewPanel(); return renderPanel(); }
     const families = {th: state.around?.meta?.families || [], en: state.around?.meta?.familiesEn || []};
     view.innerHTML = back + renderEstate({estate: e, meta, base: panelBase(), around: null, families: families.th.length ? families : FALLBACK_FAMILIES,
-      factoryHref: factoryEstateHref(e), factoryRowHref, directoryState: directoryHTML(e)});
+      factoryHref: factoryEstateHref(e), factoryRowHref, directoryState: directoryHTML(e), flows: flowsCtx(e.province)});
     if (e.listed && !state.directory) loadDirectory();
     if (e.outline && !state.around) loadAround();
   } else if (mode === 'province') {
     const code = state.panel.id;
     const list = state.scope.filter(e => e.province === code);
-    view.innerHTML = back + renderProvince({code, summary: summarize(list), estates: list, meta, base: panelBase(), ramp: state.ramp});
+    view.innerHTML = back + renderProvince({code, summary: summarize(list), estates: list, meta, base: panelBase(), ramp: state.ramp, flows: flowsCtx(code)});
   } else {
     const f = values();
     view.innerHTML = renderOverview({summary: state.summary, aha: ahaOf(state.scope), types: state.data.types,
@@ -262,6 +281,8 @@ function resetToOverview() {
 }
 
 function onPanelAction(event) {
+  const chip = event.target.closest('[data-trend-chip]');
+  if (chip) { flowsState.chip = chip.dataset.trendChip; renderPanel(); document.querySelector(`#panel-view [data-trend-chip="${CSS.escape(flowsState.chip)}"]`)?.focus({preventScroll: true}); return; }
   const t = event.target.closest('[data-action]');
   if (!t) return;
   const {action, id, value} = t.dataset;
@@ -732,6 +753,7 @@ const PARTIAL = {
   'basemap': ['แผนที่ฐาน', 'ถนน แหล่งน้ำ และอาคารพื้นหลังอาจไม่แสดง ข้อมูลในแผงและตารางยังใช้ได้', 'Basemap', 'Roads, water and background buildings may be missing; the panel and the table still work'],
   'data/directory.json': ['รายชื่อโรงงานในนิคม', 'ไม่แสดงรายชื่อโรงงานของนิคม', 'Factory directory', 'An estate\'s factory list is not shown'],
   'data/around.json': ['สิ่งที่อยู่รอบนิคม', 'ไม่แสดงสิ่งที่อยู่รอบนิคม', 'Around the estate', 'What lies around an estate is not shown'],
+  'trend': ['โรงงานเริ่มและเลิกรายเดือน', 'ไม่แสดงกราฟรายเดือนของจังหวัด ข้อมูลนิคมยังครบ', 'Factories started and closed by month', 'The province’s monthly chart is not shown; the estate facts are complete'],
 };
 function partial(key) {
   const words = PARTIAL[key];
