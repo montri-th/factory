@@ -138,6 +138,9 @@ export default {
     // Over time (TS-11, release 0.10.0): the section headings; the readings come from js/shell/trend.js in the page's language
     'โรงงานเริ่มและเลิกรายเดือน': 'Factories started and closed by month',
     'คนงานของโรงงานที่เริ่มและเลิกรายเดือน': 'Workers of the factories started and closed by month',
+    // Since 0.11.0 (TS-65) a district reads years
+    'โรงงานเริ่มและเลิกรายปี': 'Factories started and closed by year',
+    'คนงานของโรงงานที่เริ่มและเลิกรายปี': 'Workers of the factories started and closed by year',
     'แห่ง': 'factories',
     'ทะเบียนในพื้นที่ไม่มีตัวเลขคนงาน': 'The registrations in this area have no worker figure',
     'ทะเบียนในตัวกรองนี้ไม่มีตัวเลขคนงาน': 'The registrations in this filter have no worker figure',

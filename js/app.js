@@ -75,7 +75,7 @@ import {cueMarkup} from './cues.js';
 import {installFactoryLabels} from './labels.js';
 import {installTerrain, terrainFacts, terrainChips, TERRAIN} from './shell/terrain.js';
 import {createCodec, createNavigator, parseTime} from './shell/url.js';
-import {TREND_FILES, filesFor, trendAt, trendBlocks, trendSource, validTrend} from './trend-view.js';
+import {TREND_FILES, filesFor, grainAt, trendAt, trendBlocks, trendSource, validTrend} from './trend-view.js';
 import {pageTitle} from './shell/title.js';
 import {DEMOS, demoUrl} from './shell/datasets.js';
 import {LANG} from './shell/i18n.js';
@@ -414,16 +414,17 @@ function trendName(at, lang = LANG) {
 }
 /**
  * The trend readings for the overview (the country, or the province of the filter) or a district, with the source for
- * the provenance line. Only without a narrowing filter: the files count every registration of production's register.
+ * the provenance line and the grain for the heading (a district reads years, TS-65). Only without a narrowing filter:
+ * the files count every registration.
  */
 function trendCtx(ctx, area) {
   if (ctx.filtered) return null;
-  const keys = filesFor(state.metric);
+  const at = trendAt({province: area ? '' : values().province, area});
+  const keys = filesFor(state.metric, at);
   const missing = keys.filter(k => !state.trend.docs[k]);
   if (missing.length) { missing.forEach(loadTrend); if (!state.trend.docs[keys[0]]) return null; }
-  const at = trendAt({province: area ? '' : values().province, area});
   const html = trendBlocks(state.trend.docs, at, {metric: state.metric, chip: state.trendChip, t: state.t, nameOf: trendName, lang: LANG});
-  return html ? {html, source: trendSource(state.trend.docs[keys[0]], LANG)} : null;
+  return html ? {html, grain: grainAt(at), source: trendSource(keys.map(k => state.trend.docs[k]), LANG)} : null;
 }
 /** Fetch one file once; a failure is said once (`trend`) and the views go on without it. */
 function loadTrend(key) {

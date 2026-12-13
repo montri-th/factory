@@ -844,3 +844,7 @@ td.num, th.num { text-align: right; }
   .estate-chip { max-width: 160px; font-size: 12px; min-height: 26px; padding: 2px 8px; }
   .chart-row { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 40px; }
 }
+
+/* Over time (TS-65): the started and the closed factories are read part by part, each with its own badge (P-T36) */
+.trend-part-badges { display: grid; gap: 8px; }
+.trend-part-name { display: block; margin: 0 0 4px; font-size: .75rem; font-weight: 600; color: var(--text-secondary); }

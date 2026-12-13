@@ -117,11 +117,14 @@ export function provenance(ctx = {}, boundary = '', {terrain = false, estates = 
 /* ---------- shared fragments ---------- */
 
 /**
- * Over time (TS-11): the readings js/trend-view.js composed for this place, under one heading named for the measure.
- * Nothing when the view has none (a narrowing filter, or the files not loaded yet).
+ * Over time (TS-11, TS-65): the readings js/trend-view.js composed for this place, under one heading named for the
+ * measure and its grain (a district reads years). Nothing when the view has none (a narrowing filter, or the files not
+ * loaded yet).
  */
+const TREND_HEADINGS = {count: {month: 'โรงงานเริ่มและเลิกรายเดือน', year: 'โรงงานเริ่มและเลิกรายปี'},
+  workers: {month: 'คนงานของโรงงานที่เริ่มและเลิกรายเดือน', year: 'คนงานของโรงงานที่เริ่มและเลิกรายปี'}};
 export const trendSection = ctx => (ctx?.trend?.html
-  ? `<section class="panel-section trend-section"><div class="section-heading">${heading('factory', ctx.unit?.id === 'count' ? 'โรงงานเริ่มและเลิกรายเดือน' : 'คนงานของโรงงานที่เริ่มและเลิกรายเดือน')}<span class="hint">${esc(ctx.unit?.id === 'count' ? 'แห่ง' : 'คน')}</span></div>${ctx.trend.html}</section>`
+  ? `<section class="panel-section trend-section"><div class="section-heading">${heading('factory', TREND_HEADINGS[ctx.unit?.id === 'count' ? 'count' : 'workers'][ctx.trend.grain === 'year' ? 'year' : 'month'])}<span class="hint">${esc(ctx.unit?.id === 'count' ? 'แห่ง' : 'คน')}</span></div>${ctx.trend.html}</section>`
   : '');
 const trendOf = ctx => (ctx?.trend?.html ? ctx.trend.source : '');
 

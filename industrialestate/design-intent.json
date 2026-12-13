@@ -1,7 +1,7 @@
 {
   "artifact": "CityMETER Industrial Estate — map of Thailand's industrial estates, parks and zones (106 catalogue records of the industrial-estate research master, registry research.TH.industrial_estates, data contract industrial-estate-demo/1.0.0) with the 46 OpenStreetMap outlines the master selected, IEAT directory listings per estate, logos, and the CityMETER Factory registrations within 3 km of each outline",
-  "productVersion": "1.4.0",
-  "updatedOn": "2026-12-13",
+  "productVersion": "1.5.0",
+  "updatedOn": "2026-12-14",
   "ldsVersion": "0.9.7",
   "release": "v0.9.7-owner.1",
   "revision": "standalone-0.9.7-r1",
@@ -22,7 +22,7 @@
   "logos": "LOGO_LIBRARY files whose SHA-256 equals logo_sha256 (27 display copies for 67 records); a caption says what the mark is (โลโก้นิคม · บริษัทแม่ · ผู้พัฒนา), short labels (owner 2026-11-10)",
   "accessibility": [
     "visible focus on every control including the estate chips on the map",
-    "trend charts (citymeter-shell 0.7.2 trend.js + trend.css): started above the line and closed below in series colours from the theme tokens of landometer-series-10-v8, told apart also by side of the line and named in the legend; the net is a line; a month without a row is a hatched no-data mark, never a 0 bar; every chart has its table behind ดูเป็นตาราง; range chips are 44 px targets; no text inside the SVG",
+    "trend charts (citymeter-shell 0.7.2 trend.js + trend.css): started above the line and closed below in series colours from the theme tokens of landometer-series-10-v8, told apart also by side of the line and named in the legend; the net is a line; a month without a row is a hatched no-data mark, never a 0 bar; every chart has its table behind ดูเป็นตาราง; range chips are 44 px targets; no text inside the SVG; since 1.5.0 (Factory 0.11.0, TS-65) the started and the closed are read part by part, each its sentence and its badge with the part named (P-T36), and a line under the chart and in the table says what เลิก counts (OD-T15)",
     "estate chips are buttons (keyboard and screen reader)",
     "no-data hatch has a text label in the legend",
     "Thai and English (?lang=en)"
