@@ -5,6 +5,7 @@
 - เดโม (GitHub Pages): https://montri-th.github.io/factory/industrialestate/ · English: `?lang=en`
 - เดโม (CityMETER Pages): https://citymeter.pages.dev/industrialestate/
 - เดโมคู่กัน: CityMETER Factory — https://montri-th.github.io/factory/ (นิคมเดียวกันเปิดได้ทั้งสองทาง)
+- รุ่น 1.5.0 · 14 ธันวาคม 2569 · โรงงานเริ่มและเลิกรายเดือนของจังหวัดมาจากรายชื่อรายเดือนของกรมโรงงานอุตสาหกรรม (ผ่านไฟล์ของ CityMETER Factory 0.11.0) · อ่านเริ่มและเลิกแยกกัน · บรรทัดนิยามคำว่า “เลิก”
 - รุ่น 1.4.0 · 13 ธันวาคม 2569 · แผงจังหวัดและแผงนิคมมีโรงงานเริ่มและเลิกรายเดือนของจังหวัด (จากไฟล์ของ CityMETER Factory · `DATA_METHOD.md` ข้อ 8)
 - สถานะ: ต้นแบบสาธารณะสำหรับทดลองและพัฒนาต่อ (noindex) ไม่ใช่ CityMETER ฉบับใช้งานจริง
 
