@@ -570,6 +570,17 @@ function selectFactory(id, {fly = true, showPopup = false, fromPin = false} = {}
   announce(`เลือก ${r.title}`);
 }
 
+/**
+ * Where the tallest drawn piece of a building gets its height (D35, 2026-12-13): 'cm' (a CityMETER Building V4
+ * building), 'osm-cm' (an OpenStreetMap building whose own height is OpenMapTiles' default, given the CityMETER Building
+ * V4 height of the same building) or 'osm'. The panel names it with the height.
+ */
+function heightFromOf(refs = []) {
+  const ids = new Set(refs), mine = (state.massing?.buildings() || []).filter(p => ids.has(p.id));
+  const top = mine.reduce((a, p) => ((Number(p.height) || 0) > (Number(a?.height) || 0) ? p : a), null);
+  return !top ? '' : top.source === 'cm' ? 'cm' : top.heightSource === 'cm' ? 'osm-cm' : 'osm';
+}
+
 /** A building the map draws, opened from a click (or from a registration's panel): the registrations whose points fall in it. */
 function selectBuilding(key) {
   const b = state.join?.buildings.get(key);
@@ -577,7 +588,7 @@ function selectBuilding(key) {
   if (!b || !rows.length) return;
   ensure3d();
   if (state.panel.mode !== 'building' || state.panel.id !== key) pushHistory();
-  state.buildingSel = {key, kind: b.kind, footprint: b, rows, height: b.height};
+  state.buildingSel = {key, kind: b.kind, footprint: b, rows, height: b.height, heightFrom: heightFromOf(b.refs)};
   state.panel = {mode: 'building', id: key};
   state.selectedId = '';
   state.pins?.select('');

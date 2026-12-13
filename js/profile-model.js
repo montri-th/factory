@@ -117,7 +117,7 @@ export function buildBuildingProfile(sel, index, families) {
   const rows = [...sel.rows].sort(listOrder);
   const area = index.byId.get(rows[0].area) || null;
   const areaIds = [...new Set(rows.map(r => r.area))];
-  return {key: sel.key, kind: sel.kind || 'osm', rows, count: rows.length, workers: sum(rows, 'workers'),
+  return {key: sel.key, kind: sel.kind || 'osm', heightFrom: sel.heightFrom || '', rows, count: rows.length, workers: sum(rows, 'workers'),
     area, areaCount: areaIds.length, words: levelWords(rows[0].province), height: Number.isFinite(sel.height) ? sel.height : null,
     ...mixOf(rows, families)};
 }
