@@ -29,16 +29,18 @@
  * present, otherwise the schema's default). They are context, never a claim.
  *
  * Buildings per area (owner 2026-11-01, point 3; js/shell/building-units.js): inside a CityMETER unit — an อปท. (in
- * Bangkok a เขต) where CityMETER Building V4 holds at least 1.15 × the OpenStreetMap buildings — the focus tier draws
+ * Bangkok a เขต) where CityMETER Building V4 holds at least 1.15 × the OpenStreetMap buildings — the focus tier loads
  * that unit's CityMETER buildings (shapeCmTile, same z14 grid, same rounded shape; `height_m` is the dataset's model
- * estimate) in place of the OSM buildings whose interior point falls inside it, keeping the OSM buildings mapped in
- * parts (LOD2) and leaving out the CityMETER buildings standing in their outlines (shapeTile). The city tier hides a
- * replaced tile feature as a whole; its polygons outside the focus come back in a context layer drawn like the city
- * tier. Where a CityMETER tile is missing the area stays on OSM. A credit source names CityMETER Building V4 in the
- * map attribution while any of its buildings is drawn.
+ * estimate). Since D35 (below; owner 2026-12-13) they are the fallback only: every OSM building stays drawn (its parts
+ * LOD2, its podium), an OSM building whose height is OpenMapTiles' default takes the CityMETER height of the same
+ * building, and a CityMETER building is drawn only where OSM has no building within CM_GAP_M (shapeTile `taken`,
+ * shapeCmTile `osm`). Where a CityMETER tile is missing the area stays on OSM. A credit source names CityMETER Building
+ * V4 in the map attribution while any of its buildings, or any of its heights on an OSM building, is drawn.
  */
 import {parseVectorTile, tileToLonLat, lonLatToTileUnits, tilesForBBox, metresPerTileUnit} from './shell/mvt.js';
-import {clipRingToBox, offsetRing, roundRing, isClockwise, ringsIntersect, cleanRing, signedArea, pointInRing} from './shell/geometry.js';
+import {clipRingToBox, offsetRing, roundRing, isClockwise, ringsIntersect, cleanRing, signedArea, pointInRing, ringBBox} from './shell/geometry.js';
+// D35 (Shopping Center 0.1.20+, owner 2026-11-07 16:35; Company 0.4.3, owner 2026-12-13 02:17): OSM first, CityMETER as fallback.
+import {chooseSource, podiumHeight, CM_GAP_M} from './building-choice.js';
 import {GEOJSON_MAXZOOM} from './map-layers.js';
 import {interiorOf} from './shell/building-join.js';
 
@@ -236,6 +238,224 @@ export function outerRings(feature) {
   return [];
 }
 
+/* ---------- D35: OSM first, CityMETER Building V4 only where OSM has no building ----------
+ * Owner 2026-12-13 02:17 (Company), VERBATIM: “Building 3d ใช้ OSM ก่อน V4 ถ้า LOD สูงกว่า เรามี dataset ที่มีวิธีจัดการ
+ * เรื่องนี้แล้วนะ เราทำแบบที่เคยทำได้มั้ย” — the rule of CityMETER · Shopping Center (D35, owner 2026-11-07 16:35:
+ * “เช็คดีๆเรื่องการใช้ 3d building mass จาก OSM ที่ LOD สูงกว่าเป็นหลัก แล้วใช้ จาก CityMETER เป็น fallback เท่านั้น
+ * บังคับเรื่องนี้ให้ทั่วทั้งเวบ”), brought here from montri-th/shoppingcenter js/massing.js and js/building-choice.js at
+ * commit 0f480e1: inside a CityMETER unit every OSM building is drawn (its parts when OSM maps it in parts, its podium
+ * when OSM gives one), a default OSM height takes the CityMETER height of the same building, and a CityMETER building is
+ * drawn only where no OSM building stands for it or within CM_GAP_M of it. The helpers below are Shopping Center's.
+ */
+/** A point inside a closed ring: the vertex centroid when inside, else a diagonal midpoint. */
+export function ringInteriorPoint(ring) {
+  const n = ring.length - 1;
+  if (n < 3) return ring[0];
+  let cx = 0, cy = 0;
+  for (let i = 0; i < n; i++) { cx += ring[i][0]; cy += ring[i][1]; }
+  const c = [cx / n, cy / n];
+  if (pointInRing(c, ring)) return c;
+  for (let k = 2; k < n; k++) {
+    const m = [(ring[0][0] + ring[k][0]) / 2, (ring[0][1] + ring[k][1]) / 2];
+    if (pointInRing(m, ring)) return m;
+  }
+  return ring[0];
+}
+const polygonCache = new WeakMap();
+/** Polygons of a decoded MVT layer, decoded once per layer object: [{f, polygons: [{outer, holes}]}] in tile units. */
+export function layerPolygons(layer) {
+  if (!layer?.features) return [];
+  let out = polygonCache.get(layer);
+  if (out) return out;
+  out = [];
+  for (const f of layer.features) {
+    if (f.type !== 3) continue;
+    const polygons = [];
+    for (const raw of f.rings()) {
+      const ring = cleanRing(raw);
+      if (!ring) continue;
+      if (isClockwise(ring)) polygons.push({outer: ring, holes: []});
+      else if (polygons.length) polygons[polygons.length - 1].holes.push(ring);
+    }
+    out.push({f, polygons});
+  }
+  polygonCache.set(layer, out);
+  return out;
+}
+/** One planar frame for every z14 tile (4096 units per tile): OSM and CityMETER tiles share it without reprojection. */
+const GLOBAL_EXTENT = 4096;
+const scaleOf = tile => GLOBAL_EXTENT * 2 ** (TILE_ZOOM - tile.z);
+export const toGlobal = (tile, extent = 4096) => { const k = scaleOf(tile); return ([px, py]) => [(tile.x + px / extent) * k, (tile.y + py / extent) * k]; };
+export const fromGlobal = (tile, extent = 4096) => { const k = scaleOf(tile); return ([gx, gy]) => [(gx / k - tile.x) * extent, (gy / k - tile.y) * extent]; };
+const globalBox = (ring, g) => { const b = ringBBox(ring), lo = g([b.minX, b.minY]), hi = g([b.maxX, b.maxY]); return [lo[0], lo[1], hi[0], hi[1]]; };
+const areaM2Of = (poly, m2) => Math.max(0, Math.abs(signedArea(poly.outer)) - poly.holes.reduce((s, h) => s + Math.abs(signedArea(h)), 0)) * m2;
+/** Key of one CityMETER building: its height and first two vertices in the z14 frame (exact: MVT coordinates are integers). */
+const cmKey = (height, outer, g) => { const a = g(outer[0]), b = g(outer[1]); return `${height}|${outer.length}|${a[0].toFixed(1)},${a[1].toFixed(1)}|${b[0].toFixed(1)},${b[1].toFixed(1)}`; };
+/** Buildings under this many m² neither split nor stand for another building in the source choice. */
+export const CHOICE_MIN_AREA_M2 = 12;
+/** First ordinal of the podiums drawn from outlines (apart from the drawn buildings and from OUTLINE_ORDINAL). */
+export const PODIUM_ORDINAL_BASE = 12582912;
+const CELL = 128; // z14 frame units (~75 m in Thailand)
+function gridAdd(grid, [w, s, e, n], item) {
+  for (let ix = Math.floor(w / CELL); ix <= Math.floor(e / CELL); ix++) {
+    for (let iy = Math.floor(s / CELL); iy <= Math.floor(n / CELL); iy++) {
+      const k = `${ix}:${iy}`, bucket = grid.get(k);
+      if (bucket) bucket.push(item); else grid.set(k, [item]);
+    }
+  }
+}
+function gridQuery(grid, [w, s, e, n]) {
+  const out = new Set();
+  for (let ix = Math.floor(w / CELL); ix <= Math.floor(e / CELL); ix++) {
+    for (let iy = Math.floor(s / CELL); iy <= Math.floor(n / CELL); iy++) for (const item of grid.get(`${ix}:${iy}`) || []) out.add(item);
+  }
+  return out;
+}
+/**
+ * The CityMETER Building V4 buildings of a focus, once each, for the source choice. entries: [{tile, layer}] — every
+ * CityMETER tile that will be drawn. Returns {size, pointsIn(ring, tile, extent), containing(point in the z14 frame)}.
+ */
+export function indexCmBuildings(entries = []) {
+  const points = new Map(), boxes = new Map(), seen = new Set();
+  let size = 0;
+  for (const {tile, layer} of entries) {
+    if (!layer?.features?.length) continue;
+    const extent = layer.extent || 4096, g = toGlobal(tile, extent), m2 = metresPerTileUnit(tile, extent) ** 2;
+    for (const {f, polygons} of layerPolygons(layer)) {
+      const height = cmHeight(f.properties);
+      for (const poly of polygons) {
+        const key = cmKey(height, poly.outer, g);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const areaM2 = areaM2Of(poly, m2);
+        if (areaM2 < CHOICE_MIN_AREA_M2) continue;
+        const at = g(ringInteriorPoint(poly.outer));
+        const rec = {key, areaM2, height, tile, extent, outer: poly.outer, at};
+        gridAdd(points, [at[0], at[1], at[0], at[1]], rec);
+        gridAdd(boxes, globalBox(poly.outer, g), rec);
+        size++;
+      }
+    }
+  }
+  return {
+    size,
+    /** CityMETER buildings whose interior point stands in a ring (tile units of `tile`). */
+    pointsIn(ring, tile, extent = 4096) {
+      const g = toGlobal(tile, extent), back = fromGlobal(tile, extent);
+      return [...gridQuery(points, globalBox(ring, g))].filter(r => pointInRing(back(r.at), ring));
+    },
+    /** The smallest CityMETER building holding a point of the z14 frame, or null. */
+    containing(point) {
+      let best = null;
+      for (const r of gridQuery(boxes, [point[0], point[1], point[0], point[1]])) {
+        if ((!best || r.areaM2 < best.areaM2) && pointInRing(fromGlobal(r.tile, r.extent)(point), r.outer)) best = r;
+      }
+      return best;
+    },
+  };
+}
+/**
+ * The OSM building footprints of the focus tiles that meet CityMETER units: a CityMETER building that overlaps one, or
+ * stands closer than CM_GAP_M to one, is a building or a block OSM already draws. entries: [{tile, layer, zones}].
+ * Returns {size, covers(point in the z14 frame), near(ring in the z14 frame, gap in z14 units)}.
+ */
+export function indexOsmBuildings(entries = []) {
+  const boxes = new Map();
+  let size = 0;
+  for (const {tile, layer, zones} of entries) {
+    if (!layer?.features?.length || !zones?.length) continue;
+    const extent = layer.extent || 4096, g = toGlobal(tile, extent);
+    for (const {f, polygons} of layerPolygons(layer)) {
+      if (f.properties.hide_3d !== true && !(Number(f.properties.render_height) > 0)) continue;
+      for (const poly of polygons) {
+        let global = null;
+        const box = globalBox(poly.outer, g);
+        gridAdd(boxes, box, {tile, extent, outer: poly.outer, box, get ring() { return global ??= poly.outer.map(g); }});
+        size++;
+      }
+    }
+  }
+  return {
+    size,
+    covers(point) {
+      for (const r of gridQuery(boxes, [point[0], point[1], point[0], point[1]])) if (pointInRing(fromGlobal(r.tile, r.extent)(point), r.outer)) return true;
+      return false;
+    },
+    near(ring, gap) {
+      const b = ringBBox(ring);
+      for (const r of gridQuery(boxes, [b.minX - gap, b.minY - gap, b.maxX + gap, b.maxY + gap])) {
+        if (r.box[0] - b.maxX > gap || b.minX - r.box[2] > gap || r.box[1] - b.maxY > gap || b.minY - r.box[3] > gap) continue;
+        if (ringsWithin(ring, r.ring, gap)) return true;
+      }
+      return false;
+    },
+  };
+}
+function segmentDistance([px, py], [ax, ay], [bx, by]) {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+  const t = l2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
+  return Math.hypot(ax + t * dx - px, ay + t * dy - py);
+}
+/** Shortest distance between two closed rings in one planar frame (0 when a vertex of one lies inside the other). */
+export function ringDistance(a, b) {
+  let best = Infinity;
+  for (const [from, to] of [[a, b], [b, a]]) {
+    for (const v of from) {
+      if (pointInRing(v, to)) return 0;
+      for (let i = 0; i < to.length - 1; i++) best = Math.min(best, segmentDistance(v, to[i], to[i + 1]));
+    }
+  }
+  return best;
+}
+/** True when two closed rings come within `gap` of each other (stops at the first close pair). */
+export function ringsWithin(a, b, gap) {
+  for (const [from, to] of [[a, b], [b, a]]) {
+    for (const v of from) {
+      if (pointInRing(v, to)) return true;
+      for (let i = 0; i < to.length - 1; i++) if (segmentDistance(v, to[i], to[i + 1]) <= gap) return true;
+    }
+  }
+  return false;
+}
+/**
+ * Podium heights of the OSM buildings mapped in parts in the focus tiles: an outline (hide_3d) whose own height is a
+ * podium under its tallest part (js/building-choice.js#podiumHeight) is drawn as that podium. Pieces of one outline in
+ * several tiles share its id, so the parts of every piece count. entries: [{tile, layer}]. Returns Map(id → height).
+ */
+export function podiumIndex(entries = []) {
+  const outlines = new Map(), parts = [];
+  for (const {tile, layer} of entries) {
+    if (!layer?.features?.length) continue;
+    const extent = layer.extent || 4096, g = toGlobal(tile, extent);
+    for (const {f, polygons} of layerPolygons(layer)) {
+      const height = Number(f.properties.render_height), base = Number(f.properties.render_min_height) || 0;
+      if (f.properties.hide_3d === true) {
+        if (f.id == null) continue;
+        for (const poly of polygons) {
+          if (!outlines.has(f.id)) outlines.set(f.id, {height, base, pieces: []});
+          outlines.get(f.id).pieces.push({tile, extent, outer: poly.outer, box: globalBox(poly.outer, g)});
+        }
+      } else if (height > 0) {
+        for (const poly of polygons) parts.push({at: g(ringInteriorPoint(poly.outer)), height});
+      }
+    }
+  }
+  const out = new Map();
+  if (!outlines.size) return out;
+  const grid = new Map();
+  parts.forEach(p => gridAdd(grid, [p.at[0], p.at[1], p.at[0], p.at[1]], p));
+  for (const [id, o] of outlines) {
+    const inside = [];
+    for (const piece of o.pieces) {
+      const back = fromGlobal(piece.tile, piece.extent);
+      for (const p of gridQuery(grid, piece.box)) if (pointInRing(back(p.at), piece.outer)) inside.push(p);
+    }
+    const h = podiumHeight(o, inside);
+    if (h) out.set(id, h);
+  }
+  return out;
+}
+
 /**
  * Pure: turn one decoded tile into focus features for the given regions.
  * regions/hosts are arrays of lon/lat rings. Returns {features, footprints, hiddenIds, context, partOutlines, kept,
@@ -245,85 +465,96 @@ export function outerRings(feature) {
  * join which parts make one building (js/shell/building-join.js#groupPieces).
  *
  * `zones` (owner 2026-11-01, point 3): the CityMETER units drawn from CityMETER Building V4 in this tile
- * (js/shell/building-units.js, only those whose CityMETER tiles for this tile loaded). A focus building whose interior
- * point falls in a zone is replaced (not drawn) — except a part of a building OSM maps in parts whose outline falls
- * in the zone: parts stay (LOD2), and the outline comes back in `partOutlines` (lon/lat) so the CityMETER buildings
- * standing in it are left out (shapeCmTile `skipRings`). The city tier hides a replaced (or host-covered) tile
- * feature as a whole — one OpenFreeMap feature can carry many buildings — so its polygons outside the focus come back
- * as `context` features, unshaped, to be drawn like the city tier.
+ * (js/shell/building-units.js, only those whose CityMETER tiles for this tile loaded). D35 (owner 2026-12-13): a focus
+ * building in a zone is drawn all the same and stands for the CityMETER buildings of its place (`cm`, indexCmBuildings;
+ * their keys come back in `taken` for shapeCmTile to leave out), taking their height when its own is the schema's
+ * default (`heightSource: 'cm'` on its footprint); `replaced` stays 0. The outline of a building OSM maps in parts comes
+ * back in `partOutlines` (lon/lat) so the CityMETER buildings standing in it are left out (shapeCmTile `skipRings`), and
+ * is drawn at the podium height OSM gives it under its towers (`podiums`, podiumIndex). The city tier hides a
+ * host-covered tile feature as a whole — one OpenFreeMap feature can carry many buildings — so its polygons outside the
+ * focus come back as `context` features, unshaped, to be drawn like the city tier.
  */
-export function shapeTile(tile, layer, {regions = [], hosts = [], radiusM, offsetM, segments = 3, zones = [], near = null} = {}) {
+export function shapeTile(tile, layer, {regions = [], hosts = [], radiusM, offsetM, segments = 3, zones = [], near = null, cm = null, podiums = null} = {}) {
   const extent = layer.extent || 4096;
-  const mpu = metresPerTileUnit(tile, extent);
+  const mpu = metresPerTileUnit(tile, extent), m2 = mpu * mpu;
   const r = radiusM / mpu, d = offsetM / mpu;
   const box = {minX: 0, minY: 0, maxX: extent, maxY: extent};
   const toTile = ring => ring.map(([lon, lat]) => lonLatToTileUnits(lon, lat, tile, extent));
   const toLonLat = ring => ring.map(([px, py]) => tileToLonLat(px, py, tile, extent));
+  const g = toGlobal(tile, extent);
   const regionRings = regions.map(toTile), hostRings = hosts.map(toTile);
   // `near` (a lon/lat ring round the camera, a lean budget): only the focus buildings that meet it are shaped.
   const nearUnits = Array.isArray(near) && near.length >= 4 ? toTile(near) : null;
   const inFocus = outer => (!nearUnits || ringsIntersect(outer, nearUnits)) && regionRings.some(region => ringsIntersect(outer, region));
   const zoneRings = zonesInTile(zones, tile, extent);
-  const features = [], footprints = [], hiddenIds = new Set(), context = [], partOutlines = [];
-  let kept = 0, dropped = 0, replaced = 0, ordinal = 0, outlineOrdinal = OUTLINE_ORDINAL;
+  const decoded = layerPolygons(layer);
+  const features = [], footprints = [], hiddenIds = new Set(), context = [], partOutlines = [], taken = new Set(), rules = {};
+  let kept = 0, dropped = 0, replaced = 0, ordinal = 0, outlineOrdinal = OUTLINE_ORDINAL, podiumOrdinal = PODIUM_ORDINAL_BASE, osmFirst = 0, cmHeights = 0;
   // Outlines of buildings OSM maps in parts that fall in a zone: their parts stay (LOD2).
   const zoneOutlines = [];
   if (zoneRings.length) {
-    for (const f of layer.features) {
-      if (f.type !== 3 || f.properties.hide_3d !== true) continue;
-      for (const raw of f.rings()) {
-        const ring = cleanRing(raw);
-        if (ring && isClockwise(ring) && inZones(interiorOf(ring), zoneRings)) zoneOutlines.push(ring);
-      }
+    for (const {f, polygons} of decoded) {
+      if (f.properties.hide_3d !== true) continue;
+      for (const {outer: ring} of polygons) if (inZones(interiorOf(ring), zoneRings)) zoneOutlines.push(ring);
     }
   }
   const inPartOutline = pt => zoneOutlines.some(o => pointInRing(pt, o));
-  for (let fi = 0; fi < layer.features.length; fi++) {
-    const f = layer.features[fi];
-    if (f.type !== 3) continue;
+  /** D35: an OSM building inside a zone is drawn and stands for the CityMETER buildings of its place (js/building-choice.js). */
+  function choose(poly, at, height, base) {
+    const inside = cm ? cm.pointsIn(poly.outer, tile, extent) : [];
+    const host = !inside.length && cm ? cm.containing(g(at)) : null;
+    return chooseSource({areaM2: areaM2Of(poly, m2), height, base}, {inside, host});
+  }
+  const shape = (outer, holes) => [roundRing(offsetRing(outer, d, 1), r, segments, {encloseOffset: d}),
+    ...holes.map(h => roundRing(offsetRing(h, d, 1), r, segments, {encloseOffset: d})).filter(h => Math.abs(signedArea(h)) > 0)];
+  for (const {f, polygons} of decoded) {
     if (f.properties.hide_3d === true) {
-      // Not drawn (its parts are): kept as an outline for the join only.
-      for (const raw of f.rings()) {
-        const ring = cleanRing(raw);
-        if (!ring || !isClockwise(ring)) continue;
+      // Not drawn as such (its parts are): kept as an outline for the join, and drawn as the podium OSM gives it under its
+      // towers (podiumIndex) when it has one.
+      const podium = (f.id != null && podiums?.get(f.id)) || null;
+      for (const poly of polygons) {
         const id = focusFeatureId(tile, outlineOrdinal++);
-        const outer = clipRingToBox(ring, box);
+        const outer = clipRingToBox(poly.outer, box);
         if (!outer || !inFocus(outer)) continue;
         footprints.push({id, osmId: f.id ?? null, outer: toLonLat(outer), holes: [], height: Number(f.properties.render_height) || 0, base: 0, tile: {x: tile.x, y: tile.y, z: tile.z}, outline: true});
-        if (zoneOutlines.length && inZones(interiorOf(ring), zoneRings)) partOutlines.push(toLonLat(outer));
+        if (zoneOutlines.length && inZones(interiorOf(poly.outer), zoneRings)) partOutlines.push(toLonLat(outer));
+        if (!podium || hostRings.some(host => ringsIntersect(outer, host))) continue;
+        const pid = focusFeatureId(tile, podiumOrdinal++);
+        const holes = poly.holes.map(h => clipRingToBox(h, box)).filter(Boolean);
+        features.push({type: 'Feature', id: pid, geometry: {type: 'Polygon', coordinates: shape(outer, holes).map(toLonLat)}, properties: {osm_id: f.id ?? null, height: podium + HEIGHT_LIFT_M, base: 0, render_height: podium, podium: true}});
+        footprints.push({id: pid, osmId: f.id ?? null, outer: toLonLat(outer), holes: holes.map(toLonLat), height: podium, base: 0, tile: {x: tile.x, y: tile.y, z: tile.z}, podium: true});
+        kept++;
       }
       continue;
     }
     const height = Number(f.properties.render_height);
     const base = Number(f.properties.render_min_height) || 0;
     if (!Number.isFinite(height) || height <= 0) continue;
-    // Group rings into polygons: an outer ring followed by its holes (MVT order).
-    const polygons = [];
-    for (const raw of f.rings()) {
-      const ring = cleanRing(raw);
-      if (!ring) continue;
-      if (isClockwise(ring)) polygons.push({outer: ring, holes: []});
-      else if (polygons.length) polygons[polygons.length - 1].holes.push(ring);
-    }
     // Every polygon is placed first: the city tier hides a tile feature as a whole.
     const items = [];
     for (const poly of polygons) {
       const id = focusFeatureId(tile, ordinal++); // counted before the focus/host/zone filters: stable per building
       const outer = clipRingToBox(poly.outer, box);
       if (!outer) continue;
-      let place = inFocus(outer) ? 'focus' : 'outside';
+      let place = inFocus(outer) ? 'focus' : 'outside', drawHeight = height;
       if (place === 'focus' && hostRings.some(host => ringsIntersect(outer, host))) place = 'host';
       else if (place === 'focus' && zoneRings.length) {
         const at = interiorOf(poly.outer);
-        if (inZones(at, zoneRings) && !inPartOutline(at)) place = 'replaced';
+        if (inZones(at, zoneRings) && !inPartOutline(at)) {
+          // D35: OSM is drawn; the CityMETER buildings of the same place are left out, and a default OSM height takes theirs.
+          const choice = choose(poly, at, height, base);
+          rules[choice.rule] = (rules[choice.rule] || 0) + 1;
+          osmFirst++;
+          for (const c of choice.take) taken.add(c.key);
+          if (choice.height) { drawHeight = choice.height; cmHeights++; }
+        }
       }
-      items.push({id, poly, outer, place});
+      items.push({id, poly, outer, place, drawHeight});
     }
-    const hidden = items.some(it => it.place === 'replaced' || it.place === 'host');
+    const hidden = items.some(it => it.place === 'host');
     if (hidden && f.id != null) hiddenIds.add(f.id);
-    for (const {id, poly, outer, place} of items) {
+    for (const {id, poly, outer, place, drawHeight} of items) {
       if (place === 'host') { dropped++; continue; }
-      if (place === 'replaced') { replaced++; continue; }
       const holes = poly.holes.map(h => clipRingToBox(h, box)).filter(Boolean);
       if (place === 'outside') {
         // The city tier no longer draws this feature: its buildings outside the focus are drawn as context.
@@ -332,18 +563,16 @@ export function shapeTile(tile, layer, {regions = [], hosts = [], radiusM, offse
       }
       // Outer rings are clockwise and holes counter-clockwise (MVT, y-down), so the
       // same normal sign pushes outers outward and holes inward: the model encloses.
-      const shapedOuter = roundRing(offsetRing(outer, d, 1), r, segments, {encloseOffset: d});
-      const shapedHoles = holes.map(h => roundRing(offsetRing(h, d, 1), r, segments, {encloseOffset: d}))
-        .filter(h => Math.abs(signedArea(h)) > 0);
-      const coordinates = [shapedOuter, ...shapedHoles].map(toLonLat);
-      features.push({type: 'Feature', id, geometry: {type: 'Polygon', coordinates}, properties: {osm_id: f.id ?? null, height: height + HEIGHT_LIFT_M, base, render_height: height}});
-      // The original footprint (clipped to the tile, not rounded or offset): what restaurant points are joined to.
+      const properties = {osm_id: f.id ?? null, height: drawHeight + HEIGHT_LIFT_M, base, render_height: drawHeight};
+      if (drawHeight !== height) properties.height_source = 'cm';
+      features.push({type: 'Feature', id, geometry: {type: 'Polygon', coordinates: shape(outer, holes).map(toLonLat)}, properties});
+      // The original footprint (clipped to the tile, not rounded or offset): what the places' points are joined to.
       // `tile` lets building-join.js#groupPieces join the pieces of one building cut by a tile edge.
-      footprints.push({id, osmId: f.id ?? null, outer: toLonLat(outer), holes: holes.map(toLonLat), height, base, tile: {x: tile.x, y: tile.y, z: tile.z}});
+      footprints.push({id, osmId: f.id ?? null, outer: toLonLat(outer), holes: holes.map(toLonLat), height: drawHeight, base, tile: {x: tile.x, y: tile.y, z: tile.z}, ...(drawHeight !== height ? {heightSource: 'cm'} : {})});
       kept++;
     }
   }
-  return {features, footprints, hiddenIds, context, partOutlines, kept, dropped, replaced};
+  return {features, footprints, hiddenIds, context, partOutlines, taken, kept, dropped, replaced, osmFirst, cmHeights, rules};
 }
 
 /**
@@ -352,42 +581,43 @@ export function shapeTile(tile, layer, {regions = [], hosts = [], radiusM, offse
  * holds its interior point — and a building two requests share (`seen`, by geometry) once. Only buildings meeting the
  * focus regions are drawn, minus those whose interior point stands in an outline OSM maps in parts (`skipRings`,
  * lon/lat; their parts are drawn instead). The shape is the focus tier's (offset, rounded corners); the height is
- * `height_m`, the dataset's model estimate (cmHeight). Footprints carry `source: 'cm'` and are whole (never cut by
- * a tile edge). Returns {features, footprints, kept, away, shared, inParts}.
+ * `height_m`, the dataset's model estimate (cmHeight). D35: a CityMETER building is left out where an OSM building is
+ * drawn for it (`taken`, from shapeTile) or stands within CM_GAP_M of it (`osm`, indexOsmBuildings) — `osmFirst` counts
+ * them. Footprints carry `source: 'cm'` and are whole (never cut by a tile edge). Returns {features, footprints, kept,
+ * away, shared, inParts, osmFirst}.
  */
-export function shapeCmTile(tile, layer, {regions = [], radiusM, offsetM, segments = 3, slot = 0, skipRings = [], seen = new Set(), near = null} = {}) {
+export function shapeCmTile(tile, layer, {regions = [], radiusM, offsetM, segments = 3, slot = 0, skipRings = [], taken = null, osm = null, seen = new Set(), near = null} = {}) {
   const features = [], footprints = [];
-  let kept = 0, away = 0, shared = 0, inParts = 0, ordinal = 0;
-  if (!layer?.features?.length) return {features, footprints, kept, away, shared, inParts};
+  let kept = 0, away = 0, shared = 0, inParts = 0, osmFirst = 0, ordinal = 0;
+  if (!layer?.features?.length) return {features, footprints, kept, away, shared, inParts, osmFirst};
   const extent = layer.extent || 4096;
   const mpu = metresPerTileUnit(tile, extent);
   const r = radiusM / mpu, d = offsetM / mpu;
   const toTile = ring => ring.map(([lon, lat]) => lonLatToTileUnits(lon, lat, tile, extent));
   const toLonLat = ring => ring.map(([px, py]) => tileToLonLat(px, py, tile, extent));
+  const g = toGlobal(tile, extent);
   const regionRings = regions.map(toTile);
   const nearUnits = Array.isArray(near) && near.length >= 4 ? toTile(near) : null;
   const tb = tileBox(tile), skip = skipRings.filter(ring => boxesMeet(ringBox(ring), tb)).map(toTile);
-  for (const f of layer.features) {
-    if (f.type !== 3) continue;
+  const gapUnits = (CM_GAP_M * scaleOf(tile)) / (mpu * extent); // CM_GAP_M in z14-frame units
+  for (const {f, polygons} of layerPolygons(layer)) {
     const height = cmHeight(f.properties);
-    const polygons = [];
-    for (const raw of f.rings()) {
-      const ring = cleanRing(raw);
-      if (!ring) continue;
-      if (isClockwise(ring)) polygons.push({outer: ring, holes: []});
-      else if (polygons.length) polygons[polygons.length - 1].holes.push(ring);
-    }
     for (const poly of polygons) {
       const id = cmFeatureId(tile, slot, ordinal++);
       const at = interiorOf(poly.outer);
       if (!(at[0] >= 0 && at[0] < extent && at[1] >= 0 && at[1] < extent)) { away++; continue; }
-      const outer = toLonLat(poly.outer);
-      const key = `${height}|${outer.length}|${outer[0][0].toFixed(7)},${outer[0][1].toFixed(7)}|${outer[1][0].toFixed(7)},${outer[1][1].toFixed(7)}`;
+      const key = cmKey(height, poly.outer, g);
       if (seen.has(key)) { shared++; continue; }
       seen.add(key);
       if (nearUnits && !ringsIntersect(poly.outer, nearUnits)) continue;
       if (!regionRings.some(region => ringsIntersect(poly.outer, region))) continue;
+      // D35: an OSM building is drawn in its place (shapeTile `taken`)…
+      if (taken?.has(key)) { osmFirst++; continue; }
       if (skip.some(o => pointInRing(at, o))) { inParts++; continue; }
+      // …or OSM draws it already, offset or cut differently (they overlap), or has mapped the block it stands in (an
+      // OSM building within CM_GAP_M): the gap test holds the coverage test, since overlapping rings are 0 apart.
+      if (osm?.size && osm.near(poly.outer.map(g), gapUnits)) { osmFirst++; continue; }
+      const outer = toLonLat(poly.outer);
       const shapedOuter = roundRing(offsetRing(poly.outer, d, 1), r, segments, {encloseOffset: d});
       const shapedHoles = poly.holes.map(h => roundRing(offsetRing(h, d, 1), r, segments, {encloseOffset: d}))
         .filter(h => Math.abs(signedArea(h)) > 0);
@@ -397,7 +627,7 @@ export function shapeCmTile(tile, layer, {regions = [], radiusM, offsetM, segmen
       kept++;
     }
   }
-  return {features, footprints, kept, away, shared, inParts};
+  return {features, footprints, kept, away, shared, inParts, osmFirst};
 }
 
 function ringBox(ring) {
@@ -665,17 +895,26 @@ export function installMassing(map, {sourceId = 'openmaptiles', beforeId, colors
       const k = `${t.z}/${t.x}/${t.y}`, ids = plan.zonesByTile.get(k), bad = failed.get(k);
       return ids ? zones.filter(z => ids.has(z.id) && !bad?.has(z.id)) : [];
     };
-    const features = [], footprints = [], hidden = new Set(), context = [], partOutlines = [];
-    let kept = 0, dropped = 0, replaced = 0;
+    // D35 (OSM first, js/building-choice.js): the CityMETER buildings that will be drawn, and the OSM footprints of the
+    // zone tiles, indexed once in the z14 frame; the podiums of the OSM buildings mapped in parts, for every focus tile.
+    const drawnCm = plan.requests.map((q, i) => ({q, layer: cmLayers[i]}))
+      .filter(({q, layer}) => layer && !failed.get(`${q.tile.z}/${q.tile.x}/${q.tile.y}`)?.has(q.zone.id));
+    const cmIndex = drawnCm.length ? indexCmBuildings(drawnCm.map(({q, layer}) => ({tile: q.tile, layer}))) : null;
+    const osmIndex = cmIndex ? indexOsmBuildings(layers.map((layer, i) => (layer ? {tile: tiles[i], layer, zones: zonesOfTile(tiles[i])} : null)).filter(Boolean)) : null;
+    const podiums = podiumIndex(layers.map((layer, i) => (layer ? {tile: tiles[i], layer} : null)).filter(Boolean));
+    const features = [], footprints = [], hidden = new Set(), context = [], partOutlines = [], taken = new Set(), rules = {};
+    let kept = 0, dropped = 0, replaced = 0, osmFirst = 0, cmHeights = 0;
     // One tile per task (Phase 0, 2026-11-11): shaping is main-thread work, so input and frames get a turn between
     // tiles once a slice has run for SLICE_MS ms; a newer update still supersedes this one.
     let sliceStart = now();
     for (let i = 0; i < layers.length; i++) {
       const layer = layers[i];
       if (!layer) continue;
-      const shaped = shapeTile(tiles[i], layer, {regions, hosts, radiusM, offsetM, zones: zonesOfTile(tiles[i]), near: near?.ring || null});
+      const shaped = shapeTile(tiles[i], layer, {regions, hosts, radiusM, offsetM, zones: zonesOfTile(tiles[i]), near: near?.ring || null, cm: cmIndex, podiums});
       features.push(...shaped.features); footprints.push(...shaped.footprints); context.push(...shaped.context); partOutlines.push(...shaped.partOutlines);
-      shaped.hiddenIds.forEach(id => hidden.add(id)); kept += shaped.kept; dropped += shaped.dropped; replaced += shaped.replaced;
+      shaped.hiddenIds.forEach(id => hidden.add(id)); shaped.taken.forEach(k => taken.add(k));
+      kept += shaped.kept; dropped += shaped.dropped; replaced += shaped.replaced; osmFirst += shaped.osmFirst; cmHeights += shaped.cmHeights;
+      for (const [rule, n] of Object.entries(shaped.rules)) rules[rule] = (rules[rule] || 0) + n;
       if (now() - sliceStart > SLICE_MS) {
         await breathe();
         if (my !== token || disposed) return {features: 0, tiles: 0, stale: true};
@@ -687,25 +926,25 @@ export function installMassing(map, {sourceId = 'openmaptiles', beforeId, colors
         sliceStart = now();
       }
     }
-    const cm = {requests: plan.requests.length, failed: cmLayers.filter(l => !l).length, truncated: plan.truncated, kept: 0, away: 0, shared: 0, inParts: 0};
+    const cm = {requests: plan.requests.length, failed: cmLayers.filter(l => !l).length, truncated: plan.truncated, kept: 0, away: 0, shared: 0, inParts: 0, osmFirst: 0};
     const seen = new Set();
-    plan.requests.forEach((q, i) => {
-      const k = `${q.tile.z}/${q.tile.x}/${q.tile.y}`;
-      if (!cmLayers[i] || failed.get(k)?.has(q.zone.id)) return;
-      const shaped = shapeCmTile(q.tile, cmLayers[i], {regions, radiusM, offsetM, slot: q.slot, skipRings: partOutlines, seen, near: near?.ring || null});
+    for (const {q, layer} of drawnCm) {
+      const shaped = shapeCmTile(q.tile, layer, {regions, radiusM, offsetM, slot: q.slot, skipRings: partOutlines, taken, osm: osmIndex, seen, near: near?.ring || null});
       features.push(...shaped.features); footprints.push(...shaped.footprints);
-      cm.kept += shaped.kept; cm.away += shaped.away; cm.shared += shaped.shared; cm.inParts += shaped.inParts;
-    });
+      cm.kept += shaped.kept; cm.away += shaped.away; cm.shared += shaped.shared; cm.inParts += shaped.inParts; cm.osmFirst += shaped.osmFirst;
+    }
     // Ids are stable per tile building (focusFeatureId, cmFeatureId); the OSM id stays in properties.
     currentFeatures = features;
     setFootprints(footprints);
     map.getSource(FOCUS_SOURCE)?.setData({type: 'FeatureCollection', features});
     setHidden(hidden);
     setContext(context);
-    setCredit(cm.kept > 0);
+    // CityMETER is credited while one of its buildings, or one of its heights on an OSM building, is drawn.
+    setCredit(cm.kept > 0 || cmHeights > 0);
     setFocusMinZoom(city && !truncated && !near ? FOCUS_MIN_ZOOM : CITY_MIN_ZOOM);
     updateOcclusion();
-    const result = {features: kept + cm.kept, osm: kept, droppedForHosts: dropped, replaced, context: context.length, cm, tiles: tiles.length, truncated, near: Boolean(near), minZoom: focusMinZoom, radiusM, offsetM, occluders: occluderIds.length, version};
+    const result = {features: kept + cm.kept, osm: kept, droppedForHosts: dropped, replaced, context: context.length, cm, tiles: tiles.length, truncated, near: Boolean(near), minZoom: focusMinZoom, radiusM, offsetM, occluders: occluderIds.length, version,
+      osmFirst: {kept: osmFirst, cmHeights, rules}};
     // Every applied result (including zoom-triggered rebuilds) reaches the host app through onResult,
     // so a caller whose own update was superseded still sees the figures that are on screen.
     if (typeof onResult === 'function') { try { onResult(result); } catch (e) { console.warn('Massing onResult', e); } }

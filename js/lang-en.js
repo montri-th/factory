@@ -113,6 +113,7 @@ export default {
     'อาคารที่เปิดดูอยู่': 'Building being viewed',
     'ขอบอาคาร': 'outline',
     'CityMETER Building V4 และ OpenStreetMap': 'CityMETER Building V4 and OpenStreetMap',
+    'ความสูงประมาณจากแบบจำลองของ CityMETER Building V4': 'Height estimated by the CityMETER Building V4 model',
     'ลองโหลดแผนที่ใหม่': 'Reload the map',
     'โหลดแผนที่ไม่สำเร็จ ข้อมูล ตาราง และกราฟยังใช้งานได้': 'The map did not load; the data, table and charts still work',
     'โหลดข้อมูลไม่สำเร็จ': 'The data did not load',
