@@ -79,10 +79,16 @@ test('missing is never 0: lists that could not be opened, empty files and the mo
     if (q[1] === 0) assert.equal(q[2], 'measured_zero');
     if (!measured(q[2])) assert.equal(q[1], null);
   }
-  const last = flows.areas.TH.filter(p => p[3] === 'start' && measured(p[2])).at(-1)[0];
-  assert.equal(last, '2026-01', 'the latest list');
+  // the lists read on 17 Dec 2026: started to June 2026, closed to March 2026 (as the department's site holds them)
+  const latest = part => flows.areas.TH.filter(p => p[3] === part && measured(p[2])).at(-1)[0];
+  assert.deepEqual([latest('start'), latest('cancel')], ['2026-06', '2026-03'], 'the latest list of each kind');
+  assert.deepEqual(receipts.lists.latestByKind, {start: '2026-06', cancel: '2026-03'});
+  assert.equal(receipts.lists.latest, '2026-03', 'the latest month both kinds hold');
+  assert.deepEqual(['2026-02', '2026-03'].map(p => cell(flows, 'TH', p, 'start')[1]), [54, 103], 'the lists that were header-only on 12 Dec 2026');
+  assert.deepEqual(['2026-02', '2026-03'].map(p => cell(flows, 'TH', p, 'cancel')[1]), [55, 22]);
   for (const at of ['TH', 'KKN']) {
-    assert.deepEqual(cell(flows, at, '2026-02', 'start'), ['2026-02', null, 'no_data', 'start']);
+    assert.deepEqual(cell(flows, at, '2026-07', 'start'), ['2026-07', null, 'no_data', 'start']);
+    assert.deepEqual(cell(flows, at, '2026-04', 'cancel'), ['2026-04', null, 'no_data', 'cancel']);
     assert.deepEqual(cell(flows, at, '2026-11', 'cancel'), ['2026-11', null, 'no_data', 'cancel']);
     assert.deepEqual(cell(flows, at, '2026-12', 'start'), ['2026-12', null, 'not_yet', 'start']);
   }
@@ -90,7 +96,7 @@ test('missing is never 0: lists that could not be opened, empty files and the mo
   assert.equal(cell(flows, 'TH', '2006-04', 'start')[2], 'measured');
   assert.equal(cell(flows, 'TH', '2004-11', 'cancel')[2], 'measured', 'the closed lists begin in November 2004');
   assert.deepEqual(['2020-02', '2020-08'].map(p => cell(flows, 'TH', p, 'cancel')[2]), ['no_data', 'no_data']);
-  assert.deepEqual(receipts.lists.fileHeaderOnly.start, ['2026-02', '2026-03']);
+  assert.deepEqual(receipts.lists.fileHeaderOnly.start, []);
 });
 
 test('a year is twelve measured months; a district’s years add up to its province', () => {
@@ -126,13 +132,13 @@ test('readings: twenty years of months give a direction; the net is started − 
 });
 
 test('flows are read part by part: a net that changes sign never reads as a percent (P-T36)', () => {
-  const at = 'CBI';
+  const at = 'RYG';   // Chon Buri until the lists of 17 Dec 2026; Rayong's net crosses zero with them
   const net = direction(flows, at, {chip: '10y'});
-  assert.ok(net.base.value > 0 && net.latest.value < 0, 'Chon Buri’s net crosses zero over the latest 24 months');
-  const html = trendBlocks(docs, at, {metric: 'count', nameOf: a => (a === 'TH' ? 'ประเทศไทย' : 'ชลบุรี')});
+  assert.ok(net.base.value > 0 && net.latest.value < 0, 'Rayong’s net crosses zero over the latest 24 months');
+  const html = trendBlocks(docs, at, {metric: 'count', nameOf: a => (a === 'TH' ? 'ประเทศไทย' : 'ระยอง')});
   for (const id of ['start', 'cancel']) assert.ok(html.includes(`class="trend-summary" data-part="${id}"`), id);
-  const r = readings(flows, at, {chip: '10y', nameOf: a => (a === 'TH' ? 'ประเทศไทย' : 'ชลบุรี')});
-  assert.match(text(r.summary), /ชลบุรี · เริ่มประกอบกิจการ: 12 เดือนล่าสุด .* ชลบุรี · เลิก: 12 เดือนล่าสุด /);
+  const r = readings(flows, at, {chip: '10y', nameOf: a => (a === 'TH' ? 'ประเทศไทย' : 'ระยอง')});
+  assert.match(text(r.summary), /ระยอง · เริ่มประกอบกิจการ: 12 เดือนล่าสุด .* ระยอง · เลิก: 12 เดือนล่าสุด /);
   assert.equal((r.badge.match(/class="trend-badge"/g) || []).length, 2, 'one badge per part');
   const pct = n => `${n < 0 ? '−' : '+'}${Math.abs(n).toFixed(1)}%`;
   assert.ok(!text(html).includes(pct(net.pct)), 'the net’s percent is not shown');
@@ -148,20 +154,20 @@ test('the section: the measure and the place pick the files; where the data stop
   assert.deepEqual([grainAt('TH'), grainAt('CBI'), grainAt('CBI/D/2001')], ['month', 'month', 'year']);
   const w = trendBlocks(docs, 'TH', {metric: 'workers'});
   assert.ok(w.includes('data-measure="factory-flow-workers"') && !w.includes('data-measure="factory-flows"'));
-  assert.match(text(w), /ข้อมูลล่าสุด ม\.ค\. 2569/);
+  assert.match(text(w), /ข้อมูลล่าสุด มี\.ค\. 2569/);
   assert.doesNotMatch(text(w), /ข้อมูลยังไม่พอ/);
   assert.equal(text(w).split(CLOSED_LINE.th).length - 1, 2, 'under the chart and in the table');
   const c = trendBlocks(docs, trendAt({province: 'CBI'}), {metric: 'count'});
   assert.ok(c.includes('data-measure="factory-flows"') && c.includes('data-measure="factory-expansions"'));
   assert.match(text(c), /ไม่นับรวมในเส้นสุทธิ/);
   assert.match(text(c), /ข้อมูลล่าสุด มี\.ค\. 2568/, 'the expansions say their own month (OD-T8; Chon Buri has no row in April 2025)');
-  assert.match(text(trendBlocks(docs, 'TH', {metric: 'count'})), /ข้อมูลล่าสุด ม\.ค\. 2569 .*ข้อมูลล่าสุด เม\.ย\. 2568/);
+  assert.match(text(trendBlocks(docs, 'TH', {metric: 'count'})), /ข้อมูลล่าสุด มี\.ค\. 2569 .*ข้อมูลล่าสุด เม\.ย\. 2568/);
   assert.equal(text(c).split(CLOSED_LINE.th).length - 1, 2, 'the expansions are not the lists');
   const d = trendBlocks(docs, trendAt({area: {id: '2001', province: 'CBI'}}), {metric: 'count'});
   assert.ok(d.includes('data-measure="factory-flows-year"'));
   assert.match(text(d), /ข้อมูลล่าสุด ปี 2568/);
   const en = trendBlocks(docs, 'TH', {metric: 'count', lang: 'en', nameOf: () => 'Thailand'});
-  assert.match(text(en), /Latest data Jan 2026/);
+  assert.match(text(en), /Latest data Mar 2026/);
   assert.ok(text(en).includes(CLOSED_LINE.en));
   assert.ok(!/[ก-๙]/.test(text(en)), 'no Thai in the English readings');
 });
@@ -172,7 +178,7 @@ test('the panel: one heading named for the measure and its grain, both sources i
   const ctx = {unit: {id: 'count'}, trend: {html, grain: 'month', source}, meta: {}};
   assert.match(text(trendSection(ctx)), /โรงงานเริ่มและเลิกรายเดือน แห่ง/);
   assert.match(text(trendSection({...ctx, unit: {id: 'workers'}, trend: {...ctx.trend, grain: 'year'}})), /คนงานของโรงงานที่เริ่มและเลิกรายปี คน/);
-  assert.match(text(provenance(ctx, 'ทั่วประเทศ', {trend: source})), /รายชื่อโรงงานเริ่มและจำหน่ายทะเบียนรายเดือน กรมโรงงานอุตสาหกรรม อ่าน 13 ธ\.ค\. 2569 · ขยายกิจการ: ทะเบียนโรงงาน CityMETER production อ่าน 13 ธ\.ค\. 2569/);
+  assert.match(text(provenance(ctx, 'ทั่วประเทศ', {trend: source})), /รายชื่อโรงงานเริ่มและจำหน่ายทะเบียนรายเดือน กรมโรงงานอุตสาหกรรม อ่าน 17 ธ\.ค\. 2569 · ขยายกิจการ: ทะเบียนโรงงาน CityMETER production อ่าน 13 ธ\.ค\. 2569/);
   assert.doesNotMatch(trendSource([workers]), /production/, 'the workers view reads the lists alone');
   assert.match(trendSource([flows, expansions], 'en'), /^Department of Industrial Works monthly lists .* · expansions: CityMETER production factory register, read /);
   assert.equal(trendSection({unit: {id: 'workers'}, trend: null}), '');
@@ -184,8 +190,8 @@ test('Industrial Estate reads the same monthly file by URL for the province its 
   assert.ok(validFlows(flows));
   assert.deepEqual(IE_LINE, CLOSED_LINE, 'the same words in both demos');
   const html = provinceFlows(flows, 'CBI', {nameOf: at => (at === 'TH' ? 'ประเทศไทย' : 'ชลบุรี')});
-  assert.match(text(html), /ข้อมูลล่าสุด ม\.ค\. 2569/);
+  assert.match(text(html), /ข้อมูลล่าสุด มี\.ค\. 2569/);
   assert.match(text(html), /ชลบุรี/);
   assert.equal(text(html).split(CLOSED_LINE.th).length - 1, 2);
-  assert.match(flowsSource(flows), /CityMETER Factory: รายชื่อโรงงานเริ่มและจำหน่ายทะเบียนรายเดือน กรมโรงงานอุตสาหกรรม อ่าน 13 ธ\.ค\. 2569/);
+  assert.match(flowsSource(flows), /CityMETER Factory: รายชื่อโรงงานเริ่มและจำหน่ายทะเบียนรายเดือน กรมโรงงานอุตสาหกรรม อ่าน 17 ธ\.ค\. 2569/);
 });

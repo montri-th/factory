@@ -373,10 +373,19 @@ def build(raw, crosswalk, tab37):
     rowof = {part: {r['period']: r for r in lists[part]} for part in ('start', 'cancel')}
     header_only = {part: [m for m in months if rowof[part][m]['factories_status'] == 'no_data' and rowof[part][m]['file_rows'] == '0'] for part in ('start', 'cancel')}
     unopened = {part: [m for m in months if rowof[part][m]['factories_status'] == 'no_data' and not rowof[part][m]['source_file']] for part in ('start', 'cancel')}
-    if [m for m in header_only['start'] if m > last] != [m for m in header_only['cancel'] if m > last] or [m for m in unopened['start'] if m > last] != [m for m in unopened['cancel'] if m > last]:
-        problems.append('the months after the latest list differ between the two kinds')
-    after_empty = [m for m in header_only['start'] if m > last]
-    after_unopened = [m for m in unopened['start'] if m > last]
+    # One kind of list may run past the latest month both hold (17 Dec 2026: the started lists to June 2026, the
+    # closed lists to March 2026, as the department's site holds them); never both, and never with a hole in the lead
+    lead = {part: max(m for m in months if measured(data['factories'][part]['TH'][m][0])) for part in ('start', 'cancel')}
+    if lead['start'] > last and lead['cancel'] > last:
+        problems.append('both kinds run past the latest month they share')
+    if any(not measured(data['factories'][part]['TH'][m][0]) for part in ('start', 'cancel') for m in months if last < m <= lead[part]):
+        problems.append('a hole between the latest shared month and the latest list of one kind')
+    tail_empty = {part: [m for m in header_only[part] if m > lead[part]] for part in ('start', 'cancel')}
+    tail_unopened = {part: [m for m in unopened[part] if m > lead[part]] for part in ('start', 'cancel')}
+    same_tail = tail_empty['start'] == tail_empty['cancel'] and tail_unopened['start'] == tail_unopened['cancel']
+    after_empty = tail_empty['start'] if same_tail else []
+    after_unopened = tail_unopened['start'] if same_tail else []
+    KIND_TH = {'start': 'เริ่ม', 'cancel': 'เลิก'}
     gaps = {part: [m for m in months if m <= last and data['factories'][part]['TH'][m][0] == 'no_data'] for part in ('start', 'cancel')}
     firsts = {part: min(m for m in months if measured(data['factories'][part]['TH'][m][0])) for part in ('start', 'cancel')}
     wgaps = {part: [m for m in months if measured(data['factories'][part]['TH'][m][0]) and data['workers'][part]['TH'][m][0] == 'no_data'] for part in ('start', 'cancel')}
@@ -409,8 +418,13 @@ def build(raw, crosswalk, tab37):
               f'ช่วง {th(PARITY[0])} – {th(PARITY[1])} ตรงกับทะเบียนโรงงานใน CityMETER production: เลิกตรง {parity["cancel"]["equal"]} จาก {parity["cancel"]["months"]} เดือน · เริ่มตรง {parity["start"]["equal"]} จาก {parity["start"]["months"]} เดือน อีก {len(parity["start"]["differ"])} เดือนต่าง 1 แห่ง ยอดรวมเท่ากัน',
               'นับเหตุการณ์ในทะเบียนของกรมโรงงานอุตสาหกรรม ไม่ใช่การเติบโตหรือหดตัวของเศรษฐกิจพื้นที่',
               'ไฟล์รายชื่อของแต่ละเดือนและ SHA-256 อยู่ใน data/trend/factory-trend-receipts.json']
-    head = ' · '.join(x for x in [f'ข้อมูลล่าสุด {th(last)}', after_empty and f'{span(after_empty)} ไฟล์รายชื่อมีแต่หัวตาราง (no_data)',
-                                   after_unopened and f'{span(after_unopened)} มีลิงก์ในคลังแต่เปิดไฟล์รายชื่อไม่ได้ (no_data)', pending and f'{ths(pending)} ยังไม่เผยแพร่ (not_yet)'] if x)
+    lead_notes = [f'รายชื่อ{KIND_TH[part]}มีถึง {th(lead[part])}' for part in ('start', 'cancel') if lead[part] > last]
+    tail_notes = ([] if same_tail else
+                  [x for part in ('start', 'cancel') for x in (tail_empty[part] and f'{span(tail_empty[part])} ไฟล์รายชื่อ{KIND_TH[part]}มีแต่หัวตาราง (no_data)',
+                                                               tail_unopened[part] and f'{span(tail_unopened[part])} ยังไม่มีรายชื่อ{KIND_TH[part]}ที่เปิดได้ (no_data)')])
+    head = ' · '.join(x for x in [f'ข้อมูลล่าสุด {th(last)}', *lead_notes, after_empty and f'{span(after_empty)} ไฟล์รายชื่อมีแต่หัวตาราง (no_data)',
+                                   after_unopened and f'{span(after_unopened)} มีลิงก์ในคลังแต่เปิดไฟล์รายชื่อไม่ได้ (no_data)', *tail_notes,
+                                   pending and f'{ths(pending)} ยังไม่เผยแพร่ (not_yet)'] if x)
     fac_notes = [head, *common[:3], f'{ths(short)} รายการเลิก {short_n} รายการระบุอำเภอไม่ได้ ผลรวมจังหวัดจึงน้อยกว่าประเทศ 1–2 แห่ง',
                  *[f'{th(m)} แถวหนึ่งของรายชื่อ{"เลิก" if part == "cancel" else "เริ่ม"}ใน{name[p]}ไม่มีเลขทะเบียน จังหวัดนั้นและอำเภอของแถวนั้นในเดือนนั้นจึงเป็น no_data' for part, p, m in holes],
                  *common[3:]]
@@ -461,7 +475,7 @@ def build(raw, crosswalk, tab37):
     receipts = {'schema': 'citymeter-factory-trend-receipts/2', 'tasks': ['TS-11', 'TS-65'], 'routeHostless': True,
                 'lists': {'tab': record['tab'], 'workbook': record['workbook'], 'query': record['query'], 'snapshotSavedAt': record['savedAt'],
                           'listsRead': [record['listsReadFrom'], record['listsReadTo']], 'bytes': record['bytes'], 'sha256': record['sha256'], 'rows': len(rows),
-                          'months': [months[0], months[-1], len(months)], 'latest': last, 'notYet': pending, 'noData': gaps,
+                          'months': [months[0], months[-1], len(months)], 'latest': last, 'latestByKind': lead, 'notYet': pending, 'noData': gaps,
                           'fileHeaderOnly': header_only, 'fileNotOpened': unopened,
                           'files': {part: [{'month': r['period'], 'state': r['factories_status'], 'file': r['source_file'] or None, 'sha256': r['sha256'] or None,
                                             'fileRows': num(r['file_rows']), 'complete': r['file_complete'] == 'TRUE'} for r in sorted(lists[part], key=lambda r: r['period']) if r['period'] >= months[0]]
