@@ -9,20 +9,24 @@
   "tab": "37_FACTORY_FLOWS_MONTHLY",
   "workbook": "Factory research master",
   "query": "gviz CSV, headers=1, select A,B,C,D,E,F,G,I,J,K,L,P,Q,S,U,W",
-  "snapshotSavedAt": "2026-12-13T23:56:38+07:00",
+  "snapshotSavedAt": "2026-12-17T16:22:00+07:00",
   "listsRead": [
    "2026-12-12T18:45:38+07:00",
-   "2026-12-12T19:08:26+07:00"
+   "2026-12-17T16:16:00+07:00"
   ],
-  "bytes": 10227277,
-  "sha256": "1a4a45c0a6666aa9101b47c4299f2836f4af2b39da81a28a5a7cce9cee3ec2ec",
-  "rows": 42325,
+  "bytes": 10321022,
+  "sha256": "4e395bde2a9261d8e5c61063615c57bdef042bbd2ddc26765939dcf4a7b95bee",
+  "rows": 42710,
   "months": [
    "2004-11",
    "2026-12",
    266
   ],
-  "latest": "2026-01",
+  "latest": "2026-03",
+  "latestByKind": {
+   "start": "2026-06",
+   "cancel": "2026-03"
+  },
   "notYet": [
    "2026-12"
   ],
@@ -52,14 +56,9 @@
    ]
   },
   "fileHeaderOnly": {
-   "start": [
-    "2026-02",
-    "2026-03"
-   ],
+   "start": [],
    "cancel": [
-    "2020-08",
-    "2026-02",
-    "2026-03"
+    "2020-08"
    ]
   },
   "fileNotOpened": {
@@ -81,9 +80,6 @@
     "2006-01",
     "2006-02",
     "2006-03",
-    "2026-04",
-    "2026-05",
-    "2026-06",
     "2026-07",
     "2026-08",
     "2026-09",
@@ -2146,43 +2142,43 @@
     },
     {
      "month": "2026-02",
-     "state": "no_data",
-     "file": "S2-2569.xls",
-     "sha256": "78f39d8050d2b75c53d94b4ead495d09a12e59c03ebd129ab4bff81a98c1cebf",
-     "fileRows": 0,
-     "complete": false
+     "state": "measured",
+     "file": "S2-2569v1.xls",
+     "sha256": "781a6f883155f43572b5a0689e69943498708bd03cf3536aa09fc81f2660b97b",
+     "fileRows": 54,
+     "complete": true
     },
     {
      "month": "2026-03",
-     "state": "no_data",
-     "file": "S3-2569.xls",
-     "sha256": "78f39d8050d2b75c53d94b4ead495d09a12e59c03ebd129ab4bff81a98c1cebf",
-     "fileRows": 0,
-     "complete": false
+     "state": "measured",
+     "file": "S3-2569.xlsx",
+     "sha256": "9857a9d53b24946a2448ca6017bf27d2b0513d6cb39ef10bf7d8ed1455800a03",
+     "fileRows": 103,
+     "complete": true
     },
     {
      "month": "2026-04",
-     "state": "no_data",
-     "file": null,
-     "sha256": null,
-     "fileRows": null,
-     "complete": false
+     "state": "measured",
+     "file": "S4-2569.xlsx",
+     "sha256": "8d7f6dd75a6b81791b212f3fc3bf50716b4fb0583dcfc20ab0c7f3b9ad0cbd47",
+     "fileRows": 129,
+     "complete": true
     },
     {
      "month": "2026-05",
-     "state": "no_data",
-     "file": null,
-     "sha256": null,
-     "fileRows": null,
-     "complete": false
+     "state": "measured",
+     "file": "S5-2569.xlsx",
+     "sha256": "2c3864d4ef05cbba1d22b2758387e4397acf5d6d59141d6b62e5a9d078333657",
+     "fileRows": 131,
+     "complete": true
     },
     {
      "month": "2026-06",
-     "state": "no_data",
-     "file": null,
-     "sha256": null,
-     "fileRows": null,
-     "complete": false
+     "state": "measured",
+     "file": "S6-2569.xlsx",
+     "sha256": "ad31e8fec89e1909a56bbe82119bf8b5886fc9cd5a29c1bdb6b7f833dfe15032",
+     "fileRows": 90,
+     "complete": true
     },
     {
      "month": "2026-07",
@@ -4276,19 +4272,19 @@
     },
     {
      "month": "2026-02",
-     "state": "no_data",
+     "state": "measured",
      "file": "C2-2569.xls",
-     "sha256": "5d2e55352c687f4e01628a4e603e13f7e9ab80f791da4ad78010bcbc944b6bc2",
-     "fileRows": 0,
-     "complete": false
+     "sha256": "ba1c18ad6520455b48050f120b45afc79d6bd9f063fa6c12dd6944a295d08080",
+     "fileRows": 55,
+     "complete": true
     },
     {
      "month": "2026-03",
-     "state": "no_data",
-     "file": "C3-2569.xls",
-     "sha256": "5d2e55352c687f4e01628a4e603e13f7e9ab80f791da4ad78010bcbc944b6bc2",
-     "fileRows": 0,
-     "complete": false
+     "state": "measured",
+     "file": "C3-2569-1.xls",
+     "sha256": "92607201d77a2548357a37fb7b5b9d7f144f943a4819adea6bf04ec95e9637d2",
+     "fileRows": 22,
+     "complete": true
     },
     {
      "month": "2026-04",
