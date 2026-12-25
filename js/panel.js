@@ -30,7 +30,7 @@ export const num = n => NUMBER.format(n);
 export const pct = (part, whole) => (!whole ? '—' : part && Math.round((part / whole) * 100) === 0 ? '<1%' : `${NUMBER.format(Math.round((part / whole) * 100))}%`);
 /** A number and its unit never split across lines in running text. */
 const nw = html => `<span class="nowrap">${html}</span>`;
-const safeURL = value => { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } };
+const safeURL = value => { try { const u = new URL(value); return u.protocol === 'https:' && !/(^|\.)github(usercontent)?\.com$/.test(u.hostname) ? u.href : ''; } catch { return ''; } };
 const hostOf = value => { try { return new URL(value).hostname; } catch { return ''; } };
 /** Straight-line distance for display: "320 ม." / "1.4 กม.". */
 export const meters = m => (!Number.isFinite(m) ? '' : m < 1000 ? `${num(Math.round(m / 10) * 10)} ม.` : `${(m / 1000).toLocaleString('th-TH', {maximumFractionDigits: 1})} กม.`);
