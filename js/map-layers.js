@@ -156,9 +156,10 @@ export function installAreaLayers(map, {areas}) {
    * district focus only those frames keep their fill; the rest stay outline-only.
    * outlineFocus: draw the selection stroke around the focused frames (the top-three focus).
    * provinceCode: the จังหวัด filter — its frames (the model then holds only them) are drawn at every zoom.
+   * openId: a district whose subdistricts carry the reading: neither its fill nor its selection stroke is drawn.
    */
   function update(args = {}) {
-    const {model, selectedId = '', focusIds = [], outlineFocus = true, visible = true, provinceCode = ''} = args;
+    const {model, selectedId = '', focusIds = [], outlineFocus = true, visible = true, provinceCode = '', openId = ''} = args;
     if (!model) return current;
     lastArgs = args;
     current = model;
@@ -168,11 +169,11 @@ export function installAreaLayers(map, {areas}) {
     for (const id of ids) {
       const a = byId.get(id);
       const focused = !focusMode || focus.has(id);
-      const filled = Boolean(a) && focused;
+      const filled = Boolean(a) && focused && id !== openId;      // an open district gives way to its subdistricts (js/sublevel.js)
       map.setFeatureState({source: SOURCE, id}, {
         fill: a?.fill || null, filled: filled && (a.state === 'measured' || a.state === 'measured_zero'),
         zero: filled && a.state === 'measured_zero', nodata: filled && a.state === 'no_data',
-        quiet: focusMode && !focused, selected: id === selectedId || (!selectedId && outlineFocus && focusIds.includes(id)),
+        quiet: focusMode && !focused, selected: (id === selectedId && id !== openId) || (!selectedId && outlineFocus && focusIds.includes(id)),
         province: Boolean(provinceCode) && a?.province === provinceCode,
       });
     }

@@ -142,6 +142,17 @@ registrations without a published point may lie in the same areas; the rule only
 - The panels read the 95+ lens and the functional classes from the same rows; release 0.1.0's separate registry context is
   gone because the rows are now the registry.
 
+## 6s. Subdistricts (แขวง/ตำบล)
+
+A district opens into its subdistricts: `at=BKK/S/103902`. The codes, the names and the outlines are those CityMETER · Administrative Area publishes (`../administrativearea/data/subdistricts/<CODE>.json`, format `citymeter-subdistricts/1`), read by relative URL one province at a time and never copied here. They are frames for navigation and counting, not an official boundary certificate.
+
+- **Where a record stands.** A registration stands in the subdistrict its register writes, when that is exactly an official name inside its own district (never a near spelling); without one, where its own point stands. Nothing is placed by the name of a place or by an address, and no record is moved to another district.
+- **This release.** 73,741 of 74,047 registrations stand in a subdistrict (99.6%). The others: 306 have no usable point.
+- **The sum.** The subdistricts of a district plus “ไม่ระบุแขวง/ตำบล” are the figure the page shows for the district, in each measure the level opens for (`tests/sublevel.test.js`).
+- **Not known is not zero.** A subdistrict without a record reads as none only when every record of the district has a place; otherwise it is hatched, because one of them may stand there. Records whose value nobody recorded add nothing and are named apart.
+- **Measures.** It opens for both measures, workers and registrations.
+- **Colours and figures.** The page's own scale over the subdistricts of the open district (`js/sublevel.js` gives `buildAreaModel` and the district panel an index of subdistricts). No figure per square kilometre.
+
 ## 7. What the page computes
 
 - **First Aha** (`js/area-insight.js`): the province holding the most of the measure among rows placed at district level;
