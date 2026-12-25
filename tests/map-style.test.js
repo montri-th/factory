@@ -17,7 +17,7 @@ test('generated basemap is a well-formed MapLibre style with the anchor layers t
     assert.equal(firstLine.id, FIRST_LINE_LAYER, 'data fills sit beneath every line layer');
     const firstSymbol = style.layers.find(l => l.type === 'symbol');
     assert.equal(firstSymbol.id, FIRST_LABEL_LAYER, 'massing sits beneath every label');
-    assert.ok(ids.indexOf('building') > ids.indexOf(FIRST_LINE_LAYER), '2D footprints draw above the data fill');
+    assert.ok(ids.indexOf('building') < ids.indexOf(FIRST_LINE_LAYER), 'the flat footprints lie beneath the data fill');
     assert.ok(style.sky && style.light, 'sky/fog quiets the distance; light shades the massing');
     assert.ok(!ids.some(id => /poi|housenumber|boundary/.test(id)), 'no POI, house numbers or admin boundaries');
   }
@@ -56,6 +56,6 @@ test('water reads as water in light and stays quiet; the shore draws above the d
   for (const theme of ['light', 'dark']) {
     const ids = buildMapStyle(theme).layers.map(l => l.id);
     assert.ok(ids.indexOf('water-shore') > ids.indexOf(DATA_FILL_BEFORE), 'the shore is drawn above the district fill');
-    assert.ok(ids.indexOf('water-shore') < ids.indexOf('building'), 'and beneath footprints and roads');
+    assert.ok(ids.indexOf('water-shore') < ids.findIndex(id => /road|street|highway|transport/.test(id)), 'and beneath the roads');
   }
 });
