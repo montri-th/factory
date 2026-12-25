@@ -1,0 +1,13 @@
+{
+ "schema": "citymeter-freshness/1",
+ "demo": "industrialestate",
+ "builtOn": "2026-12-26",
+ "sources": [
+  {"id": "estate-register", "th": "นิคม สวน และเขตอุตสาหกรรม · ทะเบียนวิจัย CityMETER", "en": "Industrial estates, parks and zones · CityMETER research register", "cycle": "round", "newest": "2026-10-26", "readOn": null, "lateAfterDays": 365, "lane": "B", "uses": ["count", "map", "answer", "ranking"], "from": {"newest": "data/estates.json#meta.catalogCheckedOn", "cycle": "DATA_METHOD.md: “esearch”"}},
+  {"id": "ieat-directory", "th": "ทำเนียบโรงงานในนิคม · การนิคมอุตสาหกรรมแห่งประเทศไทย", "en": "Directory of factories in the estates · Industrial Estate Authority of Thailand", "cycle": "unknown", "newest": null, "readOn": "2026-11-04", "lateAfterDays": null, "lane": "B", "uses": ["directory-box"], "from": {"readOn": "data/directory.json#meta.snapshotOn"}},
+  {"id": "factories-around", "th": "โรงงานและคนงานรอบนิคม · CityMETER Factory", "en": "Factories and workers round an estate · CityMETER Factory", "cycle": "unknown", "newest": "2026-10-01", "readOn": "2026-11-16", "lateAfterDays": null, "lane": "B", "uses": ["es-around"], "from": {"newest": "data/estates.json#meta.around.workerSources[id=diw].period", "readOn": "data/estates.json#meta.around.workerSources[id=moi].checkedOn"}, "files": ["data/around.json"]},
+  {"id": "factory-started", "th": "รายชื่อโรงงานเริ่มประกอบกิจการรายเดือน · กรมโรงงานอุตสาหกรรม", "en": "Monthly list of factories that started · Department of Industrial Works", "cycle": "monthly", "newest": null, "readOn": null, "lateAfterDays": 75, "lane": "B", "uses": ["factory-flows"], "of": {"demo": "factory", "source": "factory-started"}},
+  {"id": "factory-closed", "th": "รายชื่อโรงงานที่จำหน่ายทะเบียน (เลิก) รายเดือน · กรมโรงงานอุตสาหกรรม", "en": "Monthly list of factories whose registration was cancelled (closed) · Department of Industrial Works", "cycle": "monthly", "newest": null, "readOn": null, "lateAfterDays": 75, "lane": "B", "uses": ["factory-flows"], "of": {"demo": "factory", "source": "factory-closed"}}
+ ],
+ "noFigures": {"data/area-index.json": "outlines and names of areas and lines", "data/boundaries.geojson": "outlines and names of areas and lines", "data/provinces.geojson": "outlines and names of areas and lines"}
+}

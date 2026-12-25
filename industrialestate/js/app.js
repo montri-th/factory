@@ -35,6 +35,10 @@ import {installEstateLabels} from './labels.js';
 import {createCodec, createNavigator} from './shell/url.js';
 import {pageTitle} from './shell/title.js';
 import {DEMOS, demoUrl} from './shell/datasets.js';
+import {createMarket} from './shell/market.js';
+import {pageFreshness} from './shell/fresh-line.js';
+
+const freshness = pageFreshness();        // which source waits for its next round (data/freshness.json)
 
 const $ = id => document.getElementById(id);
 const FIELDS = FILTERS; // search · type · province · outline · listed
@@ -163,6 +167,14 @@ function loadFlows() {
     .finally(() => { flowsState.loading = false; });
 }
 
+// Reading the market (shared shell, js/shell/market.js): the area on screen, or the whole country without one, or the estate that is open.
+const market = createMarket({fetchJSON, dataset: 'industrialestate'});
+function marketView() {
+  const {mode, id} = state.panel, e = mode === 'estate' && estateById(id);
+  if (e) return e.label ? {lon: e.label[0], lat: e.label[1], province: e.province} : {code: e.province};
+  return mode === 'province' ? {code: id} : {code: 'TH'};
+}
+
 function renderPanel() {
   const meta = state.data.meta;
   const view = $('panel-view');
@@ -185,6 +197,7 @@ function renderPanel() {
     view.innerHTML = renderOverview({summary: state.summary, aha: ahaOf(state.scope), types: state.data.types,
       groups: developerGroups(state.scope), meta, base: panelBase(), filtered: FIELDS.some(k => f[k])});
   }
+  market.mount(view, marketView());
   renderMapAha();
 }
 

@@ -30,79 +30,82 @@
     .launch-card :focus-visible{outline:3px solid var(--interaction-focus-ring,#176B82);outline-offset:3px}
     @media(max-width:420px){#launch-status{padding:16px}.launch-card{padding:20px}.launch-card h2{font-size:21px}}
   </style>
-  <script src="js/shell/launch.js?v=20261225-r6" data-public="https://montri-th.github.io/factory/" data-name="Factory" data-theme-key="citymeter-factory-theme" data-reading="โรงงาน" data-reading-en="factory data" data-boundary-en="district boundaries"></script>
+  <script src="js/shell/launch.js?v=20261225-r7" data-public="https://montri-th.github.io/factory/" data-name="Factory" data-theme-key="citymeter-factory-theme" data-reading="โรงงาน" data-reading-en="factory data" data-boundary-en="district boundaries"></script>
   <link rel="icon" href="assets/icons/icon-portfolio-32.png" sizes="32x32">
   <link rel="icon" href="assets/icons/icon-portfolio-16.png" sizes="16x16">
   <link rel="icon" href="assets/icons/icon-portfolio-48.png" sizes="48x48">
   <link rel="apple-touch-icon" href="assets/icons/icon-portfolio-180.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="assets/lds/build-kit/fonts.css?v=20261225-r6">
-  <link rel="stylesheet" href="assets/theme.css?v=20261225-r6">
-  <link rel="stylesheet" href="styles.css?v=20261225-r6">
-  <link rel="stylesheet" href="navigation.css?v=20261225-r6">
-  <link rel="stylesheet" href="trend.css?v=20261225-r6">
-  <link rel="stylesheet" href="subareas.css?v=20261225-r6">
+  <link rel="stylesheet" href="assets/lds/build-kit/fonts.css?v=20261225-r7">
+  <link rel="stylesheet" href="assets/theme.css?v=20261225-r7">
+  <link rel="stylesheet" href="styles.css?v=20261225-r7">
+  <link rel="stylesheet" href="navigation.css?v=20261225-r7">
+  <link rel="stylesheet" href="trend.css?v=20261225-r7">
+  <link rel="stylesheet" href="subareas.css?v=20261225-r7">
+  <link rel="stylesheet" href="market.css?v=20261225-r7">
   <!-- Every ES module carries the release cache tag (not only the entry files): a browser can never pair a new
        entry with a module cached from the previous release. Keep in step with the ?v= tags above (tests/release.test.js). -->
   <script type="importmap">
   {
     "imports": {
-      "./js/app.js": "./js/app.js?v=20261225-r6",
-      "./js/area-insight.js": "./js/area-insight.js?v=20261225-r6",
-      "./js/areas.js": "./js/areas.js?v=20261225-r6",
-      "./js/ask.js": "./js/ask.js?v=20261225-r6",
-      "./js/breadcrumb.js": "./js/breadcrumb.js?v=20261225-r6",
-      "./js/building-choice.js": "./js/building-choice.js?v=20261225-r6",
-      "./js/chart-model.js": "./js/chart-model.js?v=20261225-r6",
-      "./js/charts.js": "./js/charts.js?v=20261225-r6",
-      "./js/cues.js": "./js/cues.js?v=20261225-r6",
-      "./js/estates.js": "./js/estates.js?v=20261225-r6",
-      "./js/frames.js": "./js/frames.js?v=20261225-r6",
-      "./js/labels.js": "./js/labels.js?v=20261225-r6",
-      "./js/lang-en.js": "./js/lang-en.js?v=20261225-r6",
-      "./js/lang.js": "./js/lang.js?v=20261225-r6",
-      "./js/look.js": "./js/look.js?v=20261225-r6",
-      "./js/map-layers.js": "./js/map-layers.js?v=20261225-r6",
-      "./js/massing.js": "./js/massing.js?v=20261225-r6",
-      "./js/model.js": "./js/model.js?v=20261225-r6",
-      "./js/navigation.js": "./js/navigation.js?v=20261225-r6",
-      "./js/panel.js": "./js/panel.js?v=20261225-r6",
-      "./js/pins.js": "./js/pins.js?v=20261225-r6",
-      "./js/profile-model.js": "./js/profile-model.js?v=20261225-r6",
-      "./js/provinces.js": "./js/provinces.js?v=20261225-r6",
-      "./js/scales.js": "./js/scales.js?v=20261225-r6",
-      "./js/trend-view.js": "./js/trend-view.js?v=20261225-r6",
-      "./js/shell/area-path.js": "./js/shell/area-path.js?v=20261225-r6",
-      "./js/shell/breadcrumb.js": "./js/shell/breadcrumb.js?v=20261225-r6",
-      "./js/shell/building-join.js": "./js/shell/building-join.js?v=20261225-r6",
-      "./js/shell/building-units.js": "./js/shell/building-units.js?v=20261225-r6",
-      "./js/shell/camera.js": "./js/shell/camera.js?v=20261225-r6",
-      "./js/shell/datasets.js": "./js/shell/datasets.js?v=20261225-r6",
-      "./js/shell/freshness.js": "./js/shell/freshness.js?v=20261225-r6",
-      "./js/shell/geometry.js": "./js/shell/geometry.js?v=20261225-r6",
-      "./js/shell/header.js": "./js/shell/header.js?v=20261225-r6",
-      "./js/shell/i18n.js": "./js/shell/i18n.js?v=20261225-r6",
-      "./js/shell/map-style.js": "./js/shell/map-style.js?v=20261225-r6",
-      "./js/shell/maplibre-guard.js": "./js/shell/maplibre-guard.js?v=20261225-r6",
-      "./js/shell/market.js": "./js/shell/market.js?v=20261225-r6",
-      "./js/shell/mvt.js": "./js/shell/mvt.js?v=20261225-r6",
-      "./js/shell/navigation.js": "./js/shell/navigation.js?v=20261225-r6",
-      "./js/shell/scene.js": "./js/shell/scene.js?v=20261225-r6",
-      "./js/shell/subareas.js": "./js/shell/subareas.js?v=20261225-r6",
-      "./js/shell/terrain.js": "./js/shell/terrain.js?v=20261225-r6",
-      "./js/shell/title.js": "./js/shell/title.js?v=20261225-r6",
-      "./js/shell/trend.js": "./js/shell/trend.js?v=20261225-r6",
-      "./js/shell/url.js": "./js/shell/url.js?v=20261225-r6",
-      "./js/shell/vendors.js": "./js/shell/vendors.js?v=20261225-r6",
-      "./js/shell/venue-campus.js": "./js/shell/venue-campus.js?v=20261225-r6",
-      "./js/shell/venue-xray.js": "./js/shell/venue-xray.js?v=20261225-r6",
-      "./js/sites.js": "./js/sites.js?v=20261225-r6",
-      "./js/vendor/earcut.js": "./js/vendor/earcut.js?v=20261225-r6"
+      "./js/app.js": "./js/app.js?v=20261225-r7",
+      "./js/area-insight.js": "./js/area-insight.js?v=20261225-r7",
+      "./js/areas.js": "./js/areas.js?v=20261225-r7",
+      "./js/ask.js": "./js/ask.js?v=20261225-r7",
+      "./js/breadcrumb.js": "./js/breadcrumb.js?v=20261225-r7",
+      "./js/building-choice.js": "./js/building-choice.js?v=20261225-r7",
+      "./js/chart-model.js": "./js/chart-model.js?v=20261225-r7",
+      "./js/charts.js": "./js/charts.js?v=20261225-r7",
+      "./js/cues.js": "./js/cues.js?v=20261225-r7",
+      "./js/estates.js": "./js/estates.js?v=20261225-r7",
+      "./js/frames.js": "./js/frames.js?v=20261225-r7",
+      "./js/labels.js": "./js/labels.js?v=20261225-r7",
+      "./js/lang-en.js": "./js/lang-en.js?v=20261225-r7",
+      "./js/lang.js": "./js/lang.js?v=20261225-r7",
+      "./js/look.js": "./js/look.js?v=20261225-r7",
+      "./js/map-layers.js": "./js/map-layers.js?v=20261225-r7",
+      "./js/massing.js": "./js/massing.js?v=20261225-r7",
+      "./js/model.js": "./js/model.js?v=20261225-r7",
+      "./js/navigation.js": "./js/navigation.js?v=20261225-r7",
+      "./js/panel.js": "./js/panel.js?v=20261225-r7",
+      "./js/pins.js": "./js/pins.js?v=20261225-r7",
+      "./js/profile-model.js": "./js/profile-model.js?v=20261225-r7",
+      "./js/provinces.js": "./js/provinces.js?v=20261225-r7",
+      "./js/scales.js": "./js/scales.js?v=20261225-r7",
+      "./js/sublevel.js": "./js/sublevel.js?v=20261225-r7",
+      "./js/trend-view.js": "./js/trend-view.js?v=20261225-r7",
+      "./js/shell/area-path.js": "./js/shell/area-path.js?v=20261225-r7",
+      "./js/shell/breadcrumb.js": "./js/shell/breadcrumb.js?v=20261225-r7",
+      "./js/shell/building-join.js": "./js/shell/building-join.js?v=20261225-r7",
+      "./js/shell/building-units.js": "./js/shell/building-units.js?v=20261225-r7",
+      "./js/shell/camera.js": "./js/shell/camera.js?v=20261225-r7",
+      "./js/shell/datasets.js": "./js/shell/datasets.js?v=20261225-r7",
+      "./js/shell/fresh-line.js": "./js/shell/fresh-line.js?v=20261225-r7",
+      "./js/shell/freshness.js": "./js/shell/freshness.js?v=20261225-r7",
+      "./js/shell/geometry.js": "./js/shell/geometry.js?v=20261225-r7",
+      "./js/shell/header.js": "./js/shell/header.js?v=20261225-r7",
+      "./js/shell/i18n.js": "./js/shell/i18n.js?v=20261225-r7",
+      "./js/shell/map-style.js": "./js/shell/map-style.js?v=20261225-r7",
+      "./js/shell/maplibre-guard.js": "./js/shell/maplibre-guard.js?v=20261225-r7",
+      "./js/shell/market.js": "./js/shell/market.js?v=20261225-r7",
+      "./js/shell/mvt.js": "./js/shell/mvt.js?v=20261225-r7",
+      "./js/shell/navigation.js": "./js/shell/navigation.js?v=20261225-r7",
+      "./js/shell/scene.js": "./js/shell/scene.js?v=20261225-r7",
+      "./js/shell/subareas.js": "./js/shell/subareas.js?v=20261225-r7",
+      "./js/shell/terrain.js": "./js/shell/terrain.js?v=20261225-r7",
+      "./js/shell/title.js": "./js/shell/title.js?v=20261225-r7",
+      "./js/shell/trend.js": "./js/shell/trend.js?v=20261225-r7",
+      "./js/shell/url.js": "./js/shell/url.js?v=20261225-r7",
+      "./js/shell/vendors.js": "./js/shell/vendors.js?v=20261225-r7",
+      "./js/shell/venue-campus.js": "./js/shell/venue-campus.js?v=20261225-r7",
+      "./js/shell/venue-xray.js": "./js/shell/venue-xray.js?v=20261225-r7",
+      "./js/sites.js": "./js/sites.js?v=20261225-r7",
+      "./js/vendor/earcut.js": "./js/vendor/earcut.js?v=20261225-r7"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=20261225-r6"></script>
-  <script type="module" src="js/navigation.js?v=20261225-r6"></script>
+  <script type="module" src="js/app.js?v=20261225-r7"></script>
+  <script type="module" src="js/navigation.js?v=20261225-r7"></script>
 </head>
 <body>
 <a class="skip" href="#panel">ข้ามไปแผงข้อมูล</a>
@@ -217,7 +220,7 @@
       <button id="close-mobile-panel" type="button" class="mobile-close"><span class="sr-only">กลับไปแผนที่</span></button>
     </div>
     <div class="panel-top">
-      <nav id="crumbs" class="crumbs-nav" aria-label="เส้นทางพื้นที่: ประเทศไทย › จังหวัด › เขต/อำเภอ"></nav>
+      <nav id="crumbs" class="crumbs-nav" aria-label="เส้นทางพื้นที่: ประเทศไทย › จังหวัด › เขต/อำเภอ › แขวง/ตำบล"></nav>
       <p class="sheet-links"><button id="open-help-sheet" type="button" class="link-button" aria-haspopup="dialog" aria-controls="usage-help">วิธีใช้</button><a class="text-link" href="PRODUCT_STATEMENT.md" target="_blank" rel="noopener">Product statement</a></p>
       <div class="dataset-heading">
         <p class="eyebrow">CITYMETER · LOCATION</p>
@@ -261,7 +264,7 @@
     <li><strong>โรงงาน</strong><p>คนงานและอันดับ อุตสาหกรรมและกลุ่ม กรอ. จำพวก หน้าที่ สถานะตาม อก. ภูมิประเทศ และโรงงานใกล้เคียง (อุตสาหกรรมเดียวกัน คนงาน ½–2 เท่า รอบ 3 กม.)</p></li>
     <li><strong>สัญลักษณ์และอาคาร</strong><p>1 สัญลักษณ์ = 1 ทะเบียนที่มีจุดในแหล่ง · สีและรูปทรง = อุตสาหกรรม · ขนาด = คนงาน · เลือกโรงงานเพื่อดูอาคาร · จุดสีเทา = นอกโฟกัส</p></li>
     <li><strong>บริบทพื้นที่</strong><p>ขนาดตามคนงานและโรงงานคนงาน 95 คนขึ้นไป · หน้าที่ของโรงงาน · รายชื่อนิคม สวน และเขตอุตสาหกรรมของจังหวัด</p></li>
-    <li><strong>เส้นทาง กราฟ ตาราง</strong><p>ประเทศไทย › จังหวัด › เขต/อำเภอ · “ดูใน CityMETER” เปิดพื้นที่เดียวกันในระบบจริง · “เปิดกราฟ” เทียบพื้นที่และอุตสาหกรรม · “รายชื่อ” เปิดตาราง</p></li>
+    <li><strong>เส้นทาง กราฟ ตาราง</strong><p>ประเทศไทย › จังหวัด › เขต/อำเภอ › แขวง/ตำบล · “ดูใน CityMETER” เปิดพื้นที่เดียวกันในระบบจริง · “เปิดกราฟ” เทียบพื้นที่และอุตสาหกรรม · “รายชื่อ” เปิดตาราง</p></li>
   </ol>
   <p class="help-keyboard"><strong>คีย์บอร์ด:</strong> Tab ไปยังปุ่ม · ลูกศรเลื่อนระหว่างโรงงานบนแผนที่ (เมื่อซูมใกล้) และสลับคนงาน/โรงงาน · Enter เลือก · Escape ปิด</p>
   <p class="help-links"><a href="https://montri-th.github.io/factory/" id="help-public-site">เว็บ Factory</a> · <a href="DATA_METHOD.md" target="_blank" rel="noopener">วิธีจัดทำข้อมูล</a></p>

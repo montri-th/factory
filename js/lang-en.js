@@ -39,6 +39,8 @@ const BE = y => (Number(y) > 2400 ? Number(y) - 543 : Number(y));
 
 export default {
   exact: {
+    'อาคาร:': 'Buildings:',
+    '| อาคาร:': '| Buildings:',
     // Page and header
     'คนงานโรงงานกระจุกอยู่ตรงไหน และทำงานในอุตสาหกรรมอะไร': 'Where are factory workers concentrated, and in which industries do they work?',
     'คนงานโรงงานกระจุกอยู่ตรงไหน และทำงานในอุตสาหกรรมอะไร — แผนที่ 3 มิติของทะเบียนโรงงานทุกขนาดของ กรอ. รายเขต/อำเภอ': 'Where are factory workers concentrated, and in which industries do they work? A 3D map of DIW factory registrations of every size, by district',

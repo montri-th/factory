@@ -496,7 +496,7 @@ td small { display: block; color: var(--text-metadata); font-size: 12px; margin-
      button its corner. */
   .map-dock { position: absolute; left: 8px; right: 8px; bottom: calc(var(--bottom-panel-height) + var(--attrib-height, 32px) + 4px); z-index: 5; display: flex; flex-direction: column; background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-sm); overflow: hidden; }
   .map-panel.is-attrib-compact .map-dock { right: 46px; bottom: calc(var(--bottom-panel-height) + 8px); }
-  .map-panel.is-detail-zoom .map-dock:has(> .map-aha[hidden]), .map-panel.is-tight .map-dock:has(> .map-aha[hidden]) { display: none; }
+  .map-panel.is-detail-zoom:not(.is-by-subarea) .map-dock:has(> .map-aha[hidden]), .map-panel.is-tight .map-dock:has(> .map-aha[hidden]) { display: none; }
   .map-dock .map-legend { position: static; max-width: none; padding: 6px 10px 6px; gap: 4px; border: 0; border-radius: 0; background: transparent; }
   .map-dock .map-aha:not([hidden]) + .map-legend { border-top: 1px solid var(--border-hairline); }
   /* Legend in one row: the measure switch, then the level (with the zero swatch at its end) over the ramp. */
@@ -583,8 +583,8 @@ td small { display: block; color: var(--text-metadata); font-size: 12px; margin-
 }
 .map-panel.is-tight .map-legend, .map-panel.is-tight .map-status { display: none; }
 /* At detail zoom the choropleth is off, so its legend steps step aside; pins and buildings remain explained. */
-.map-panel.is-detail-zoom #legend-areas { display: none; }
-@media (max-width: 760px) and (orientation: portrait) { .map-panel.is-detail-zoom .map-legend { display: none; } }
+.map-panel.is-detail-zoom:not(.is-by-subarea) #legend-areas { display: none; }
+@media (max-width: 760px) and (orientation: portrait) { .map-panel.is-detail-zoom:not(.is-by-subarea) .map-legend { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0s !important; transition-duration: 0s !important; }
 }
@@ -852,3 +852,12 @@ td.num, th.num { text-align: right; }
 /* Over time (TS-65): the started and the closed factories are read part by part, each with its own badge (P-T36) */
 .trend-part-badges { display: grid; gap: 8px; }
 .trend-part-name { display: block; margin: 0 0 4px; font-size: .75rem; font-weight: 600; color: var(--text-secondary); }
+
+/* ---------- แขวง/ตำบล (js/sublevel.js; the parts themselves: subareas.css) ---------- */
+/* the panel's one column is the panel's width, whatever a row of figures asks */
+.panel-view { grid-template-columns: minmax(0, 1fr); }
+/* a row of four figures wraps before it runs past the panel (five digits at 1288 px) */
+@media (min-width: 761px) {
+  .detail-head .metrics.compact:has(> .metric:nth-child(4)) { display: flex; flex-wrap: wrap; }
+  .detail-head .metrics.compact:has(> .metric:nth-child(4)) > .metric { flex: 1 1 auto; }
+}

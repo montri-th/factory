@@ -367,8 +367,9 @@ function selectionNote(p, place, ctx) {
 export function renderArea(p, classOf, ctx = {}) {
   if (!p) return '';
   const unit = ctx.unit, a = p.area, w = p.words;
-  const place = `${w.area}${a.name}`, prov = provinceName(a.province);
-  const rank = p.rank ? `<p class="rank-line">${pic('rank')}อันดับ ${num(p.rank)} จาก ${num(p.rankOf)} ทั่วประเทศ${p.rankProvince && p.rankProvinceOf > 1 ? ` · ${num(p.rankProvince)} จาก ${num(p.rankProvinceOf)} ใน${esc(prov)}` : ''}</p>` : '';
+  // `p.sub` (js/sublevel.js#subView): the same reading for a subdistrict; `prov` is then the area above it, its district.
+  const sub = p.sub || null, place = `${w.area}${a.name}`, prov = sub ? sub.over : provinceName(a.province);
+  const rank = sub ? sub.rank && `<p class="rank-line">${pic('rank')}${esc(sub.rank)}</p>` : p.rank ? `<p class="rank-line">${pic('rank')}อันดับ ${num(p.rank)} จาก ${num(p.rankOf)} ทั่วประเทศ${p.rankProvince && p.rankProvinceOf > 1 ? ` · ${num(p.rankProvince)} จาก ${num(p.rankProvinceOf)} ใน${esc(prov)}` : ''}</p>` : '';
   const listLimit = 30;
   const share = p.count && p.provinceValue ? pct(p.value, p.provinceValue) : '—';
   const shareText = p.count && p.provinceValue ? `${num(p.value)} จาก ${num(p.provinceValue)} ${unit.one}ของ${prov}` : '';
@@ -377,20 +378,20 @@ export function renderArea(p, classOf, ctx = {}) {
   const workersTile = p.count && !p.figured ? metricTile('—', 'คน', 'workers', NO_FIGURE.th) : metricTile(p.workers, 'คน', 'workers');
   const head = `<section class="detail-head">
       <button type="button" class="btn quiet back" data-action="back">กลับ</button>
-      <p class="eyebrow">${esc(w.area)} · <button type="button" class="link-button" data-action="select-province" data-id="${esc(a.province)}">${esc(prov)}</button></p>
+      <p class="eyebrow">${esc(w.area)} · ${sub ? `<button type="button" class="link-button" data-action="select-area" data-id="${esc(sub.district)}">${esc(prov)}</button> · ` : ''}<button type="button" class="link-button" data-action="select-province" data-id="${esc(a.province)}">${esc(sub ? sub.province : prov)}</button></p>
       <h2>${esc(place)}</h2>${a.nameEn ? (LANG === 'en' ? `<p class="subtle" lang="th" translate="no">${esc(place)}</p>` : `<p class="subtle">${esc(a.nameEn)}</p>`) : ''}
       ${rank}
       <div class="metrics compact">${workersTile}${metricTile(p.count, 'ทะเบียน', 'factory')}${metricTile(share, `ของ${prov}`, 'province', shareText)}${lensTile}</div>${sourceSplit(p)}
-      ${selectionNote(p, place, ctx)}
-      ${actionBar({kind: 'area', area: {place, province: prov}})}
-      <div class="detail-actions">${p.count ? '<button type="button" class="btn" data-action="open-table">ดูรายชื่อ</button><button type="button" class="btn quiet" data-action="open-charts">เปรียบเทียบพื้นที่</button>' : ''}${link(productionLink({province: a.province, area: a.id}), 'ดูใน CityMETER', 'btn quiet source-link')}</div>
+      ${sub?.note || selectionNote(p, place, ctx)}
+      ${actionBar({kind: 'area', area: {place, province: sub ? sub.where : prov}})}
+      <div class="detail-actions">${p.count ? '<button type="button" class="btn" data-action="open-table">ดูรายชื่อ</button><button type="button" class="btn quiet" data-action="open-charts">เปรียบเทียบพื้นที่</button>' : ''}${link(sub ? sub.href : productionLink({province: a.province, area: a.id}), 'ดูใน CityMETER', 'btn quiet source-link')}</div>
     </section>
 `;
-  const boundary = `${place} ${prov}`;
+  const boundary = `${place} ${sub ? sub.where : prov}`;
   const estates = estatesSection(p.estates, {province: a.province, ctx});
   if (!p.count) return `${head}${trendSection(ctx)}${estates}${provenance(ctx, boundary, {estates: Boolean(estates), trend: trendOf(ctx)})}`;
   const big = p.big ? `<p class="fact-line" title="ทะเบียนที่มีคนงานตั้งแต่ 1,000 คน">${pic('workers', 'fact-icon')}1,000 คนขึ้นไป ${nw(`${num(p.big)} ทะเบียน`)}</p>` : '';
-  return `${head}${trendSection(ctx)}    <section class="panel-section"><div class="section-heading">${heading('segment', 'อุตสาหกรรม')}<span class="hint">${esc(unit.one)}</span></div>${familyBars(p.byGroup, unit)}</section>
+  return `${head}${ctx.subareas || ''}${trendSection(ctx)}    <section class="panel-section"><div class="section-heading">${heading('segment', 'อุตสาหกรรม')}<span class="hint">${esc(unit.one)}</span></div>${familyBars(p.byGroup, unit)}</section>
     ${p.industries.length ? `<section class="panel-section"><div class="section-heading">${heading('factory', 'กลุ่มอุตสาหกรรม กรอ.')}<span class="hint">${esc(unit.one)}</span></div>${industryBars(p.industries.slice(0, 6), unit)}</section>` : ''}
     <section class="panel-section"><div class="section-heading">${heading('workers', 'ขนาดตามคนงาน')}<span class="hint">ทะเบียน</span></div>${sizeBars(p.sizes)}${lensLine(p.lens, place)}${big}</section>
     <section class="panel-section"><div class="section-heading">${heading('factory', 'โรงงาน')}<span class="hint">เรียงตามคนงาน</span></div>${factoryList(p.rows.slice(0, listLimit))}
