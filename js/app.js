@@ -87,6 +87,7 @@ import * as FIND from './find.js';
 import {DEMOS, demoUrl} from './shell/datasets.js';
 import {LANG} from './shell/i18n.js';
 import {createMarket} from './shell/market.js';
+import {zoneOpen, watchZone} from './shell/zones.js';
 import {pageFreshness} from './shell/fresh-line.js';
 import {decodeEstateContext, buildEstateProfile, estateBounds, installEstateLayers, nameMatches} from './estates.js';
 
@@ -290,7 +291,7 @@ function update({fit = false} = {}) {
   openLevel(area);
   state.baseRows = state.selectedSub && state.subLevel ? state.subLevel.rowsOf(state.selectedSub) : area ? state.scopeRows.filter(r => r.area === area.id) : state.scopeRows;
   state.insight = summarizeAreaInsight(state.scopeRows, state.index, {metric: state.metric, families: state.data.families});
-  state.focusIds = state.focusAreaIds.length ? state.focusAreaIds : (state.autoFocus && !area ? state.insight.areaIds : []);
+  state.focusIds = state.focusAreaIds.length ? state.focusAreaIds : (state.autoFocus && !zoneOpen() && !area ? state.insight.areaIds : []);
   state.rows = state.focusIds.length ? filterAreaRows(state.baseRows, new Set(state.focusIds)) : state.baseRows;
   state.page = 0;
   if (update.modelScope !== state.scopeRows || update.modelProvince !== f.province || update.modelMetric !== state.metric) {
@@ -2290,6 +2291,8 @@ async function init() {
     wireEvents();
     // A name typed opens what it names (js/shell/finder.js; the names of this page: js/find.js).
     state.finder = installFinder({register: FIND, context: () => ({data: state.data, index: state.index}), rows: text => filterRows(state.data.rows, {...values(), search: text}).length, unit: 'แห่ง'});
+    // A cluster lies over the view: every factory it counts is on the map, whatever the page put in focus by itself.
+    watchZone(() => { update(); });
     // A link to a district or a subdistrict waits a moment for the outlines of its province, so the page opens on it.
     if (state.selectedArea) await Promise.race([subs.ensure(state.selectedArea), new Promise(resolve => setTimeout(resolve, OUTLINES_WAIT_MS))]);
     onOutlines.ready = true;
