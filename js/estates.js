@@ -1,6 +1,5 @@
 /**
- * CityMETER Industrial Estate, seen from Factory (release 0.6.0; owner 2026-11-10: “สร้างเดโม Industrial Estate และปรับ
- * Factory ให้สอดคล้องกัน … ทำให้สองเดโมเป็นประสบการณ์ที่ต่อเนื่องกัน”).
+ * CityMETER Industrial Estate, seen from Factory (release 0.6.0; owner 2026-11-10: create Industrial Estate and align Factory so users can move seamlessly between demos).
  *
  * data/estate-context.json is written by industrialestate/scripts/build-data.py from the industrial-estate research
  * master (registry research.TH.industrial_estates, contract industrial-estate-demo/1.0.0) and this dataset:

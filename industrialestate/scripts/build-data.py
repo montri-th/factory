@@ -58,7 +58,7 @@ BOUNDARY_STATES = {
     'missing_whole_candidate': 'missing',
     'hold_no_eligible_licensed_whole_source': 'license',
 }
-# R9 (estate master 30_DEMO_COVERAGE_R9, reviewed 2026-11-10; the owner's "ขึ้นเวบเลย" 2026-11-17): what the demo may draw.
+# R9 (estate master 30_DEMO_COVERAGE_R9, reviewed 2026-11-10; the owner's publish to the website now 2026-11-17): what the demo may draw.
 R9_STATES = {'demo_source_outline': 'shown', 'context_only': 'context'}   # no_usable_outline keeps its DEMO_BOUNDARIES reason
 AROUND_KM = 3.0
 QA_GAP = 0.15   # R8 outline QA: an outline whose area is more than 15 % from its source's stated area says so

@@ -236,10 +236,8 @@ export function outerRings(feature) {
 }
 
 /* ---------- D35: OSM first, CityMETER Building V4 only where OSM has no building ----------
- * Owner 2026-12-13 02:17 (Company), VERBATIM: “Building 3d ใช้ OSM ก่อน V4 ถ้า LOD สูงกว่า เรามี dataset ที่มีวิธีจัดการ
- * เรื่องนี้แล้วนะ เราทำแบบที่เคยทำได้มั้ย” — the rule of CityMETER · Shopping Center (D35, owner 2026-11-07 16:35:
- * “เช็คดีๆเรื่องการใช้ 3d building mass จาก OSM ที่ LOD สูงกว่าเป็นหลัก แล้วใช้ จาก CityMETER เป็น fallback เท่านั้น
- * บังคับเรื่องนี้ให้ทั่วทั้งเวบ”), brought here from montri-th/shoppingcenter js/massing.js and js/building-choice.js at
+ * Owner 2026-12-13 02:17 (Company): reuse the existing 3D building approach; prefer OSM over V4 when OSM offers greater detail — the rule of CityMETER · Shopping Center (D35, owner 2026-11-07 16:35:
+ * ตรวจทั้งเว็บให้ใช้ตึก 3D ของ OSM ก่อนเมื่อรายละเอียดสูงกว่า; ใช้ CityMETER เฉพาะกรณีสำรอง), brought here from montri-th/shoppingcenter js/massing.js and js/building-choice.js at
  * commit 0f480e1: inside a CityMETER unit every OSM building is drawn (its parts when OSM maps it in parts, its podium
  * when OSM gives one), a default OSM height takes the CityMETER height of the same building, and a CityMETER building is
  * drawn only where no OSM building stands for it or within CM_GAP_M of it. The helpers below are Shopping Center's.

@@ -5,8 +5,7 @@
  * Actions: select-area · select-factory · select-building · select-province · filter-group · set-metric · back ·
  * explore-top · clear-focus · open-charts · open-table · clear-filter · leave-area.
  *
- * Copy (owner rule carried over from CityMETER Hotel 0.3.1: “กระชับอ่านเข้าใจง่าย ใช้ symbol, logo, icon, charts มาช่วย
- * ทำให้ text กระชับ … ไม่มี caveats เลย และเป็นธรรมชาติ”): short Thai in the words of the people deciding on land, labour
+ * Copy (owner rule carried over from CityMETER Hotel 0.3.1: keep wording clear, natural and concise without caveats; use symbols, logos, icons and charts to shorten text): short Thai in the words of the people deciding on land, labour
  * and services round factories; pictograms and small bar charts carry what a sentence used to; no caveat on screen.
  * Exactness comes from the names themselves — “ทะเบียน” (a registration, never a verified plant), “คนงานตามทะเบียน”,
  * “อก. ระบุ…” (the ministry's record), a rank “จาก N”, the numerator and denominator of every share (visible, or in the
