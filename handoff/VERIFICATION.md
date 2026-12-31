@@ -1,5 +1,7 @@
 # CityMETER Factory 0.2.0 — verification
 
+**Release 0.11.15 (2026-12-31, cache tag `20261231-r1`):** citymeter-shell 0.11.0: a name typed opens what it means, every view has a short link to send, a place can be kept and set beside another, and the market section says its findings as cards with the people who live round a point. No data file changes. This demo's own tests pass.
+
 Release 0.2.0 (cache tag `?v=20261105-r2`), checked 2026-11-05 (Asia/Bangkok). The rows are every core registration of
 `02_FACTORIES` (74,047) instead of the 7,175 FIDs of `18_WORKERS_P90` (owner 2026-11-05: “ขยายเลย”). The live record of
 this release is added in the documentation-only commit that follows its publication; the final live attestation of the

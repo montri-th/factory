@@ -13,6 +13,7 @@ export default {
     'นิคมอุตสาหกรรมอยู่ตรงไหน ใครพัฒนา และในทำเนียบมีใครบ้าง — แผนที่ 3 มิติ': 'Where are the industrial estates, who develops them, and who is in their directory? A 3D map',
     'นิคม สวน และเขตอุตสาหกรรม · ทะเบียนวิจัย · ทำเนียบ กนอ.': 'Industrial estates, parks and zones · research register · IEAT directory',
     'กำลังโหลดข้อมูล': 'Loading the data',
+    'สุรนารี': 'Suranaree', 'บางกะดี': 'Bangkadi',
     'กำลังอ่านข้อมูลนิคมอุตสาหกรรมและขอบเขต': 'Reading the industrial estate data and outlines',
     'หน้านี้ต้องใช้ JavaScript เพื่ออ่านข้อมูลและแสดงแผนที่ กรุณาเปิด JavaScript แล้วลองใหม่ หรือเปิดลิงก์เว็บสาธารณะด้านบน': 'This page needs JavaScript to read the data and show the map. Turn JavaScript on and try again, or open the public site link above.',
     'ข้อมูล': 'Data',
@@ -103,6 +104,7 @@ export default {
     'เปรียบเทียบผู้พัฒนาและเครือ': 'Compare developers and networks',
   },
   patterns: [
+    [/^กนอ\.: ([\d,]+) records$/, 'IEAT: $1 records'],
     [/^รายชื่อ ([\d,]+)$/, 'List $1'],
   ],
 };

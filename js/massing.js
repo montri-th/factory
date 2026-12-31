@@ -44,6 +44,7 @@ import {chooseSource, podiumHeight, CM_GAP_M} from './building-choice.js';
 import {GEOJSON_MAXZOOM} from './map-layers.js';
 import {interiorOf} from './shell/building-join.js';
 import {LOOK} from './look.js';
+import {inTime, askWithin} from './shell/building-units.js';
 
 export const CITY_LAYER = 'city-massing';
 export const FOCUS_SOURCE = 'focus-massing';
@@ -801,7 +802,7 @@ export function installMassing(map, {sourceId = 'openmaptiles', beforeId, colors
     const task = (async () => {
       const url = cmTileUrl(request.tile, request.tileUnit, request.tileType);
       if (!url) throw new Error('no CityMETER tile url');
-      const r = await fetchImpl(url);
+      const r = await fetchImpl(url, askWithin());
       if (!r.ok) throw new Error(`CityMETER tile ${request.key} ${r.status}`);
       const buf = await r.arrayBuffer();
       return buf.byteLength ? parseVectorTile(buf, {only: ['building-detail']}).layers['building-detail'] || {extent: 4096, features: []} : {extent: 4096, features: []};
@@ -870,11 +871,14 @@ export function installMassing(map, {sourceId = 'openmaptiles', beforeId, colors
     }
     const my = ++token;
     const radiusM = roundingRadiusM(Math.max(zoom, 14.5), latitude), offsetM = encloseOffsetM(radiusM);
-    const [layers, cmLayers] = await Promise.all([
+    // OpenStreetMap's buildings do not wait for CityMETER's (js/shell/building-units.js inTime): a tile that is late is drawn from
+    // OpenStreetMap, as one that failed is, and the pass runs once more when the last of them has come.
+    const [layers, {got: cmLayers, late, rest}] = await Promise.all([
       Promise.all(tiles.map(t => loadTile(t).catch(e => { console.warn('Massing tile unavailable', e.message || e); return null; }))),
-      Promise.all(plan.requests.map(q => loadCmTile(q).catch(e => { console.warn('CityMETER building tile unavailable', e.message || e); return null; }))),
+      inTime(plan.requests.map(q => loadCmTile(q).catch(e => { console.warn('CityMETER building tile unavailable', e.message || e); return null; }))),
     ]);
     if (my !== token || disposed) return {features: 0, tiles: 0, stale: true};
+    if (late) rest.then(more => { if (!more || my !== token || disposed) return null; lastKey = ''; return update(); }).catch(e => console.warn('Massing', e));
     // Shaping thousands of footprints is main-thread work: never during a camera move (it would stall
     // the animation of an area-to-area move); the previous tier stays on screen until the move ends.
     if (typeof map.isMoving === 'function' && map.isMoving()) {
