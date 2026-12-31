@@ -251,3 +251,9 @@ When the page is left, one line of numbers goes to citymeter.pages.dev itself: w
 
 - **What a cluster is.** Subdistricts that touch, where one value chain's share of all factories is at least 1.5 times its share of the country (three standard errors or more): 400 clusters hold 22,062 of the 57,982 factories read as one of 19 chains. Workers are those on the register. The page of industrial estates shows the 63 that hold an estate. From `data/market/clusters/factory.json` of CityMETER · Administrative Area (its DATA_METHOD, section 30). The outline is that of the subdistricts themselves; the name is a draft, after the district that holds most of it.
 - **What it does not say.** Standing near is an observation: nobody here is known to buy from anybody, and an address on a register is not always where the work is done. A cluster is no administrative or promotion area.
+
+## How the published page receives the register (release 0.11.18)
+
+- **The whole country first.** Every record with what a view of the country needs: its name, its area, its figures, and its point rounded to two decimals of a degree (about 1 km). Counts, lists, searches and shared links read this file alone.
+- **The rest by province.** The exact point and what only the record's own panel says come when a reader opens a record, a province or a district, or moves the map close enough for a kilometre to be seen (zoom 9). A record opens on its exact point; subdistricts are counted on exact points.
+- **Nothing is dropped.** The file in this repository is whole. Where the site is put together it is divided and proved to make the same register again; a part of another release is never mixed in.

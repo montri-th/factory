@@ -1,5 +1,7 @@
 # CityMETER Factory 0.2.0 — verification
 
+**Release 0.11.18 (2027-01-01, cache tag `20270101-r1`):** citymeter-shell 0.14.0. Where the page is published its register arrives in parts: the whole country at once, with every point to about a kilometre, and the exact point and the sources of a place when a reader looks at its province. A place opens on its exact point as before, and every count, name and link is the same. Industrial Estate, which lives in this repository, takes the shared code only. The line under the answer that says use is counted also names the page of terms of use of the data. This demo's own tests pass.
+
 **Release 0.11.17 (2026-12-31, cache tag `20261231-r7`):** citymeter-shell 0.13.0. The page shows 400 clusters where factories of one value chain stand together, 63 of them round an industrial estate. This demo's own tests pass.
 
 **Release 0.11.16 (2026-12-31, cache tag `20261231-r5`):** citymeter-shell 0.12.0: how much the page is used is counted in totals, without knowing who; a line under the answer says what is counted and turns it off. No data file changes. This demo's own tests pass.
