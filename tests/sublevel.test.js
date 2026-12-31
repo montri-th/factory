@@ -41,8 +41,8 @@ function pageLevel(state, {missing = false, lang = 'th', onOutlines = () => {}} 
     return cut[code];
   };
   const said = [];
-  const names = ['fetchJSON', 'LANG', 'PAGE_LANG', 'state', 'buildAreaModel', 'hasPoint', 'onOutlines', 'partial', 'console'];
-  const options = new Function(...names, `return (${made});`)(fetchJSON, lang, lang, state, buildAreaModel, model.hasPoint, onOutlines, key => said.push(key), {warn() {}});
+  const names = ['fetchJSON', 'outlineJSON', 'LANG', 'PAGE_LANG', 'state', 'buildAreaModel', 'hasPoint', 'onOutlines', 'partial', 'console'];
+  const options = new Function(...names, `return (${made});`)(fetchJSON, fetchJSON, lang, lang, state, buildAreaModel, model.hasPoint, onOutlines, key => said.push(key), {warn() {}});
   return {subs: createSubLevel(options), options, said};
 }
 /** openLevel of js/app.js over a state of our own. */
