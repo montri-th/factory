@@ -490,7 +490,7 @@ td small { display: block; color: var(--text-metadata); font-size: 12px; margin-
   .map-toolbar button#open-help { display: none; }
   .sheet-links { display: flex; justify-content: flex-end; align-items: center; gap: 18px; margin: 0 0 6px; font-size: 12px; }
   .sheet-links .link-button, .sheet-links .text-link { display: inline-flex; align-items: center; min-height: 32px; font-size: 12px; }
-  /* Map dock (0.3.5, owner 2026-11-02 “ในมือถือ เหลือพื้นที่ map น้อยมาก ช่วยปรับปรุงด้วย”): the Aha line and the
+  /* Map dock (0.3.5, owner 2026-11-02 free up more mobile screen space for the map): the Aha line and the
      legend read as one compact card at the foot of the map. While the attribution is open (on load) the dock sits
      above it (--attrib-height, app.js); once it folds to its (i) button the dock drops to the tray and leaves the
      button its corner. */
@@ -520,8 +520,7 @@ td small { display: block; color: var(--text-metadata); font-size: 12px; margin-
   .crumbs.is-collapsible:not(.is-expanded) .crumb-ellipsis { display: inline-flex; }
   .crumbs.is-collapsible:not(.is-expanded) .crumb-ellipsis::before { content: none; padding: 0; }
   .map-aha .btn { min-height: 36px; font-size: 12px; padding: 4px 12px; }
-  /* The sheet (0.7.0, owner 2026-11-11 20:38: “เหลือพื้นที่ให้ดูแผนที่น้อยมาก info panel กินพื้นที่หน้าจอไปหมด แถมใน panel
-     ก็จัดวางข้อมูลโล่งๆ”): a stay, a building, a station or an area opens short (data-sheet="peek": its name, key facts
+  /* The sheet (0.7.0, owner 2026-11-11 20:38: the information panel crowds out the map despite leaving too much space between items): a stay, a building, a station or an area opens short (data-sheet="peek": its name, key facts
      and actions, nothing else), the grip or a swipe up opens the rest (full, 88 % of the screen), a swipe down closes;
      the overview opens at 56 % as before (half). Measured on Hotel at 393 × 659 with a stay open (โฮเทล โคลเวอร์ ป่าตอง):
      free map below the toolbar 194 px → 297 px. */
@@ -805,7 +804,7 @@ td.num, th.num { text-align: right; }
 .detail-actions a.btn.primary { color: var(--surface-canvas); background: var(--text-primary); border-color: var(--text-primary); }
 .detail-actions a.btn.primary:hover { background: var(--text-secondary); border-color: var(--text-secondary); }
 
-/* The phone card (0.7.0, owner 2026-11-11 20:38: “ใน panel ก็จัดวางข้อมูลโล่งๆ ควรจะจัดได้ดีกว่านี้มาก”): after every
+/* The phone card (0.7.0, owner 2026-11-11 20:38: make better use of empty panel space): after every
    base rule of the card, so these win. The head reads as one block — mark and name, the facts, the actions in one row
    — and the short sheet shows whole rows only. */
 @media (max-width: 760px) and (orientation: portrait) {

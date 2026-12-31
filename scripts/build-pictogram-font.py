@@ -49,7 +49,7 @@ GLYPHS = {
     'elevation': ('landscape', 0xE564),
     'relief': ('height', 0xEA16),
     'forest': ('forest', 0xEA99),
-    # Hotel 0.3.1 (owner 2026-11-01, “เรื่องภาษา … ใช้ symbol, logo, icon, charts มาช่วยทำให้ text กระชับ”): ranks,
+    # Hotel 0.3.1 (owner 2026-11-01, shorten copy with symbols, logos, icons and charts): ranks,
     # the date and the dataset of the provenance line and straight-line distances.
     'rank': ('leaderboard', 0xF20C),
     'date': ('event', 0xE878),

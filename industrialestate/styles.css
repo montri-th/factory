@@ -491,7 +491,7 @@ td small { display: block; color: var(--text-metadata); font-size: 12px; margin-
   .map-toolbar button#open-help { display: none; }
   .sheet-links { display: flex; justify-content: flex-end; align-items: center; gap: 18px; margin: 0 0 6px; font-size: 12px; }
   .sheet-links .link-button, .sheet-links .text-link { display: inline-flex; align-items: center; min-height: 32px; font-size: 12px; }
-  /* Map dock (0.3.5, owner 2026-11-02 “ในมือถือ เหลือพื้นที่ map น้อยมาก ช่วยปรับปรุงด้วย”): the Aha line and the
+  /* Map dock (0.3.5, owner 2026-11-02 free up more mobile screen space for the map): the Aha line and the
      legend read as one compact card at the foot of the map. While the attribution is open (on load) the dock sits
      above it (--attrib-height, app.js); once it folds to its (i) button the dock drops to the tray and leaves the
      button its corner. */

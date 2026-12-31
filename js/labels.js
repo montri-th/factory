@@ -1,7 +1,7 @@
 /**
  * Factory labels near the middle of the view and the hover card (carried over from CityMETER Hotel 0.2.0, owner
- * 2026-11-01: “แสดงชื่อหรือโลโก้ของจุดพวกที่อยู่กลาง ๆ viewport ตามการ pan tilt zoom หรือ mouse hovering”, “เน้นให้แสดง…
- * ที่สำคัญก่อน” and “ใช้ symbol, icon แทน text ยาว ๆ โดยเฉพาะป้ายใน map”).
+ * 2026-11-01: show names or logos for central points as users pan, tilt, zoom or hover, “เน้นให้แสดง…
+ * ที่สำคัญก่อน” and replace lengthy text with symbols or icons, especially on maps).
  *
  * From LABEL_MIN_ZOOM, the focus rows whose point lies in the central ellipse of the visible map (CENTRE_SHARE of its
  * half-width and half-height) compete for a short label: the industry cue, the short name (row.short: the registered

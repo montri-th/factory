@@ -91,8 +91,7 @@ export const CITY_MIN_ZOOM = LOOK.tiles.cityMinZoom;
  */
 export const FOCUS_MIN_ZOOM = LOOK.tiles.focusMinZoom;
 /**
- * A whole estate (Industrial Estate 1.3.1; owner 2026-11-17 01:34: “หน้า industrial estate เวลาคลิกที่นิคม ควรแสดง 3d
- * building mass ทั้งหมดใน นิคมพร้อมกันด้วย”): every building inside the open estate's outline (all its parts) is shaped
+ * A whole estate (Industrial Estate 1.3.1; owner 2026-11-17 01:34: selecting an industrial estate should display all its 3D buildings together): every building inside the open estate's outline (all its parts) is shaped
  * at once, also on a phone's budget — never only the ring round the camera — and drawn from this zoom once every tile
  * is in: the fit of a wide estate under a phone's sheet is below FOCUS_MIN_ZOOM. Every one of the 64 outlines needs at
  * most 15 z14 tiles (≤ MAX_TILES) and 54 CityMETER requests with every province's units loaded (≤ WHOLE_CM_REQUESTS),

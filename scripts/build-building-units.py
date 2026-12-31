@@ -4,7 +4,7 @@
   python3 -I scripts/build-building-units.py --api <base info cache> --geom <LAO geometry cache> \
       --counts <building-source counts JSON> --out <repo root> [--frames <repo>/data/frames]
 
-Rule (owner decision 2026-11-01, “ใช้เกณฑ์ 15% … ได้”, “กรุงเทพฯ ใช้เขตเป็นหน่วย … ได้”):
+Rule (owner decision 2026-11-01, approved the 15% threshold, approved to use districts as Bangkok units):
   - unit = a CityMETER local administration (อปท., production base info `municipalityInfos`) that holds at least one
     stay with a point; in Bangkok, a เขต (`districtInfos`) — its buildings are read per แขวง (the production tile API
     clips Bangkok by แขวง), the source is decided per เขต;

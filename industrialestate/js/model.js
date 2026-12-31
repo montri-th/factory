@@ -107,7 +107,7 @@ export function ahaOf(estates) {
 
 /**
  * The colour of each drawn estate: one 41-sample LDS `count` ramp over the directory listings of the drawn estates in
- * scope (js/scales.js#buildRamp, owner rule “41 scales ตาม LDS เสมอ”); an estate with no listing is no_data (hatch).
+ * scope (js/scales.js#buildRamp, owner rule always use all 41 LDS colour samples); an estate with no listing is no_data (hatch).
  */
 export function estateRamp(estates) {
   const drawn = estates.filter(e => e.outline);
@@ -188,7 +188,7 @@ export const partialOutline = e => Boolean(e?.outline && PARTIAL_ROLES.includes(
 export const outlineNote = e => outlineText(e.boundary.note);
 
 /**
- * Short form of a long organisation label for chips and captions (owner 2026-11-10: “ยังคงให้สั้นเหมือนเดิม”); the full
+ * Short form of a long organisation label for chips and captions (owner 2026-11-10: keep the organisation label short); the full
  * label stays in the title and the sources. Only forms the organisation itself uses (กนอ. / IEAT) or a legal suffix.
  */
 export function shortLabel(label) {

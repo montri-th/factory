@@ -99,8 +99,7 @@
      surface.canvas). Land cover, buildings, massing and (0.3.4) light water have
      no LDS token and are declared here once so no value is approximated in code.
      These are never data colours and carry no meaning in legends.
-     Water (0.3.4, owner 2026-11-02 “ใน light theme ทำให้ทะเล/water body ดูเหมือนน้ำมากกว่านี้
-     … แต่ยัง clean and quiet”): surface.blue-tint (#E2E9ED) stood 1.08:1 from the ground and
+     Water (0.3.4, owner 2026-11-02 make water more recognisable in light mode while keeping it subtle): surface.blue-tint (#E2E9ED) stood 1.08:1 from the ground and
      read as land; the water is now a quiet blue (CIELAB L 87, C 7, h 247: 1.22:1 from the
      ground) with a darker shore line (1.26:1 from the water) that draws above the district
      fill, so the coast reads where a fill meets the sea. Rivers keep --basemap-water-line,

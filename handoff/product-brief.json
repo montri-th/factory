@@ -3,7 +3,7 @@
   "schemaVersion": "1.5.0",
   "documentType": "product-brief",
   "productId": "citymeter-factory",
-  "productVersion": "0.11.15",
+  "productVersion": "0.11.16",
   "updatedOn": "2026-12-31",
   "datasetCheckedOn": "2026-11-16",
   "language": "th",
@@ -28,7 +28,7 @@
     "charts / table",
     "CityMETER production"
   ],
-  "changesSince": "0.9.1 (2026-11-17, owner: “ขึ้นเวบเลย” on the estate master's R9 tab): the estate context follows Industrial Estate 1.3.0 — 64 outlined estates from 66 OpenStreetMap source parts (46 before), parts drawn apart and read together for framing; the register's outline label (display_label_th) in the estate panel; R9 context areas stay in the estate demo. 0.9.0 (2026-11-16, owner: “update web demo … ตามข้อมูลที่อัพเดท”): worker figures are DIW คนงานรวม first and, only for the 2,923 FIDs without one, MOI TOTAL_WORKER of 26_ICTC_METRICS (master rule 28_PRODUCT_BENEFITS: “คงยอด DIW เดิม และเติม MOI เฉพาะ FID ที่ DIW ว่าง”) — 4,387,259 workers = DIW 3,755,632 + MOI 631,627; every figure names its source (`ws`, the อก. tag, the row update date) and every total with MOI figures shows the split “กรอ. … · อก. เติม …”; 95 stays the fixed 95+ threshold (8,727 registrations); the registrations without a DIW group are the family `unstated` (“ไม่ระบุกลุ่มอุตสาหกรรม”, neutral, never ranked as an industry; master: “แยกกลุ่มไม่ระบุ”) instead of sitting in “การผลิตอื่น ๆ”. 0.2.0 (2026-11-05): the rows are every core registration of 02_FACTORIES (74,047) instead of the 7,175 FIDs of 18_WORKERS_P90 (owner: “ขยายเลย”); worker figures from คนงานรวม of the DIW class 2/3 exports, checked against 18_WORKERS_P90; the 95+ registrations stay as the size filter p90 and a lens in every area panel; registrations without a worker figure read ไม่มีตัวเลขคนงาน and areas without any figure are EVID-05 no data; the separate registry context is gone. 0.1.0 (2026-11-05): first release, built from CityMETER · Hotel 0.3.6 (montri-th/hotel@177e592).",
+  "changesSince": "0.9.1 (2026-11-17, owner: publish to the website now on the estate master's R9 tab): the estate context follows Industrial Estate 1.3.0 — 64 outlined estates from 66 OpenStreetMap source parts (46 before), parts drawn apart and read together for framing; the register's outline label (display_label_th) in the estate panel; R9 context areas stay in the estate demo. 0.9.0 (2026-11-16, owner: refresh the demo with updated data): worker figures are DIW คนงานรวม first and, only for the 2,923 FIDs without one, MOI TOTAL_WORKER of 26_ICTC_METRICS (master rule 28_PRODUCT_BENEFITS: “คงยอด DIW เดิม และเติม MOI เฉพาะ FID ที่ DIW ว่าง”) — 4,387,259 workers = DIW 3,755,632 + MOI 631,627; every figure names its source (`ws`, the อก. tag, the row update date) and every total with MOI figures shows the split “กรอ. … · อก. เติม …”; 95 stays the fixed 95+ threshold (8,727 registrations); the registrations without a DIW group are the family `unstated` (“ไม่ระบุกลุ่มอุตสาหกรรม”, neutral, never ranked as an industry; master: “แยกกลุ่มไม่ระบุ”) instead of sitting in “การผลิตอื่น ๆ”. 0.2.0 (2026-11-05): the rows are every core registration of 02_FACTORIES (74,047) instead of the 7,175 FIDs of 18_WORKERS_P90 (owner: expand factory coverage now); worker figures from คนงานรวม of the DIW class 2/3 exports, checked against 18_WORKERS_P90; the 95+ registrations stay as the size filter p90 and a lens in every area panel; registrations without a worker figure read ไม่มีตัวเลขคนงาน and areas without any figure are EVID-05 no data; the separate registry context is gone. 0.1.0 (2026-11-05): first release, built from CityMETER · Hotel 0.3.6 (montri-th/hotel@177e592).",
   "rowScopes": {
     "scopeRows": "rows after search · industry family · size · province · function, before any district selection or focus: the comparison base of the Aha, the choropleth, the charts and every rank",
     "baseRows": "scopeRows narrowed by the selected เขต/อำเภอ",
@@ -375,7 +375,7 @@
     "generator": "js/shell/map-style.js (no hosted style URL)",
     "tiles": "https://tiles.openfreemap.org/planet (OpenMapTiles schema)",
     "palette": "--basemap-* tokens of assets/theme.css; data colours never set there",
-    "water": "light: --basemap-water #CFDDE7 (basemap-only, 1.22:1 from the ground) and the shore line water-shore --basemap-shore #B2C7D6 (1.26:1 from the water), drawn above the district fill and beneath footprints and roads; rivers --basemap-water-line; dark: LDS surface.blueTint #18333E with shore #1F3F4C (owner 2026-11-02 “… ดูเหมือนน้ำมากกว่านี้ … แต่ยัง clean and quiet”)"
+    "water": "light: --basemap-water #CFDDE7 (basemap-only, 1.22:1 from the ground) and the shore line water-shore --basemap-shore #B2C7D6 (1.26:1 from the water), drawn above the district fill and beneath footprints and roads; rivers --basemap-water-line; dark: LDS surface.blueTint #18333E with shore #1F3F4C (owner 2026-11-02 make water easier to recognize without adding visual clutter)"
   },
   "massingContract": {
     "cityTier": "basemap building extrusions, quiet, faded with distance from the focus; OpenFreeMap features replaced by CityMETER buildings are hidden (one hashed match) and their buildings outside the focus come back in a context layer drawn the same way",
@@ -395,7 +395,7 @@
     },
     "fitting": "fitPitched (overview, district): flat fit, then zoom out until every outline vertex is inside the padded viewport, then in while it still fits; pitch ≤ 90 − fov/2 − 3",
     "buildingView": {
-      "owner": "2026-10-29 19:47 “อาคารที่เลือก หรือ on focus ให้แสดงด้วยมุมมอง 2-point perspective เสมอ zoom to fit viewport เสมอด้วย”",
+      "owner": "2026-10-29 19:47 always fit selected or focused buildings to the viewport in two-point perspective",
       "module": "js/shell/camera.js#fitBuilding, twoPointBearing, wallAzimuth, occlusionScore, screenBounds (from CityMETER · Shopping centers); js/app.js#frameFocus",
       "target": "js/app.js#focusTarget — the open building; the building the open registration’s point falls in, else the drawn building nearest the point: js/shell/building-join.js#nearestBuilding — within 300 m (REACH_M), the largest piece within 10 m of the nearest; when nothing is drawn within 300 m the focus tier is loaded once more for 800 m round the point (REACH_FAR_M); legend “อาคารใกล้หมุด”, framed with the point; a camera choice only, never a join, a count or a located-in claim",
       "bearing": "dominant wall azimuth + 45°, on the diagonal where the drawn focus buildings (massing.obstaclesNear, 400 m) hide least of it, then the one nearest the current bearing",
@@ -416,7 +416,7 @@
     "elevationFreeze": "js/shell/maplibre-guard.js#guardElevationFreeze(map, version), 0.3.2: MapLibre 5.6.2 easeTo/flyTo on terrain without freezeElevation leave map._elevationFreeze on (only a gesture or _finalizeElevation clears it), so the render loop stops clamping the centre to the ground and the framed building drifts (seen 2026-11-02: camera 80.97 m vs ground 62.41 m at Sri Panwa); the guard wraps map._afterEase: when the ease ended (not superseded) and no terrain gesture is running, it clears the freeze and sets the centre elevation to the ground; only for version 5.6.2 (tests/maplibre-guard.test.js)"
   },
   "venueXrayContract": {
-    "owner": "2026-10-29 19:47 “เช็คอย่าให้ 3d building mass ตึกอื่นบังอาคารที่กำลังดูอยู่”",
+    "owner": "2026-10-29 19:47 check that other 3D buildings never obscure the building in focus",
     "module": "js/shell/venue-xray.js#installVenueXray(map, {beforeId, toMercator, colors}) → {update(features, {colors}), setEnabled, hitTest(point), dispose, count, enabled, failed} (from CityMETER · Shopping centers / Luxury Brands)",
     "layer": "venue-xray (custom, renderingMode 3d) before place-quarter (js/shell/map-style.js#VENUE_XRAY_BEFORE): drawn over every building and over road names",
     "input": "the features of the building being looked at (massing.featuresOf(target.refs)) with display_height_m / display_base_m; on terrain the roof is lifted by the ground at the piece centroid (as MapLibre lifts fill-extrusions) and the walls go down to the lowest ground under the outline (0.3.2; a fixed 10 m showed through the slope)",
@@ -762,6 +762,6 @@
     "site": "GitHub Pages from main /root",
     "handoff": "dist/CityMETER-Factory-Developer-Handoff.zip (START_HERE.md, RELEASE_RECEIPT.json, evidence/, source/)",
     "liveCheck": "npm run verify:live",
-    "cacheTag": "?v=20261231-r1 on every entry file and, through the import map in index.html, on every ES module; the frame files take the same tag from import.meta.url; bump it with package.json version (tests/release.test.js); icon fonts inside the stylesheets carry ?v=<first 8 hex of their SHA-256> (tests/icons.test.js)"
+    "cacheTag": "?v=20261231-r5 on every entry file and, through the import map in index.html, on every ES module; the frame files take the same tag from import.meta.url; bump it with package.json version (tests/release.test.js); icon fonts inside the stylesheets carry ?v=<first 8 hex of their SHA-256> (tests/icons.test.js)"
   }
 }

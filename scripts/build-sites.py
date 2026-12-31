@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Factory sites for the map (release 0.7.0): data/factory-sites.json from the research site rows.
 
-Owner 2026-11-10 07:37 “ของเรา join ได้อาคารเล็กๆมานิดเดียวไม่ได้ทั้งกลุ่มอาคารทั้งหมดของโรงงาน ทำไงดี” and 08:17
-“อนุมัติครับ” to boundary_source `osm_polygon_auto`: a registration whose published point lies in an OpenStreetMap
+Owner 2026-11-10 07:37 how to match the entire factory complex instead of just a small building and 08:17
+approval of boundary_source `osm_polygon_auto`: a registration whose published point lies in an OpenStreetMap
 factory area (man_made=works, landuse=industrial or industrial=*; not estate-wide; 1,000 m² – 5 km²; no other
 published point of this dataset inside; not named for another company) is joined with the CityMETER Building V4
 buildings whose interior point lies in that area (a building mostly outside it dropped, one mostly inside added; two

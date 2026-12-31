@@ -10,7 +10,7 @@
  *             applies; the legend title and unit say which total is shown.
  * The EVID-05 treatments (zero outline, no-data ground) are the base `dataState` values.
  *
- * All 41 samples (owner standing rule “Color scale ขอให้ใช้ 41 scales ตาม LDS เสมอ”, the CityMETER · Shopping
+ * All 41 samples (owner standing rule always use all 41 LDS colour samples, the CityMETER · Shopping
  * centers method of 2026-10-25, `buildRamp`): the colour of a value is the LUT sample of its rank among the
  * measured nonzero values of the areas being read (the selected province's เขต/อำเภอ, or every one when the
  * country is read; the province frames; the matrix cells). Each distinct value takes the sample of its mid-rank

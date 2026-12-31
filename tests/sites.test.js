@@ -1,5 +1,5 @@
 /**
- * Factory sites (release 0.7.0; owner 2026-11-10 08:17 “อนุมัติครับ” to boundary_source osm_polygon_auto):
+ * Factory sites (release 0.7.0; owner 2026-11-10 08:17 agreed to boundary_source osm_polygon_auto):
  * js/sites.js decodes data/factory-sites.json, attaches a site only to a registration with a published point, and the
  * shipped file keeps the contract (every building point close to its registration's own point, the credit present).
  */

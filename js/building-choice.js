@@ -1,7 +1,6 @@
 /**
  * OpenStreetMap first, everywhere; CityMETER Building V4 only where OpenStreetMap has no building (D35, owner
- * 7 Nov 2026 16:35: “เช็คดีๆเรื่องการใช้ 3d building mass จาก OSM ที่ LOD สูงกว่าเป็นหลัก แล้วใช้ จาก CityMETER เป็น fallback
- * เท่านั้น บังคับเรื่องนี้ให้ทั่วทั้งเวบ”). It replaces the per-building choice of D32 (0.1.18), which let CityMETER draw a
+ * 7 Nov 2026 16:35: verify that higher-detail OSM 3D buildings take priority across the site; use CityMETER only as fallback). It replaces the per-building choice of D32 (0.1.18), which let CityMETER draw a
  * building when it held two or more blocks inside one OSM building, or when its single box had more corners: at Samyan
  * Mitrtown that drew eight CityMETER blocks of 15–785 m² over one podium with two towers.
  *

@@ -1,6 +1,6 @@
 /**
  * Industrial Estate: an open estate's buildings are shaped whole, all at once (1.3.1; owner 2026-11-17 01:34:
- * “หน้า industrial estate เวลาคลิกที่นิคม ควรแสดง 3d building mass ทั้งหมดใน นิคมพร้อมกันด้วย”).
+ * show all estate buildings together in 3D when an estate is selected).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

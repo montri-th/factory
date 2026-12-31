@@ -5,8 +5,7 @@
  * Actions: select-estate · select-province · back · open-table · open-charts · filter-type · filter-listed ·
  * show-directory · show-around · open-factory (a link).
  *
- * Copy (the CityMETER rule carried from Hotel 0.3.1 and Factory: “กระชับอ่านเข้าใจง่าย ใช้ symbol, logo, icon, charts
- * มาช่วยทำให้ text กระชับ … ไม่มี caveats เลย และเป็นธรรมชาติ”): short Thai in the words of people who choose land and
+ * Copy (the CityMETER rule carried from Hotel 0.3.1 and Factory: short words that read easily, with symbols, logos, icons and charts in place of long text, no caveats and natural Thai): short Thai in the words of people who choose land and
  * plants — นิคม ผู้พัฒนา ทำเนียบ โรงงานรอบนิคม. Exactness comes from the names themselves: “รายชื่อในทำเนียบ กนอ.” (a
  * listing, never “โรงงานในนิคม”), “ชื่อตรงกับทะเบียนโรงงาน” (a name candidate, never a confirmed factory), “รอบนิคม 3 กม.”
  * (a distance set, never membership), and from one provenance line per view: dataset · source · date · boundary, then

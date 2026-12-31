@@ -1,6 +1,6 @@
 /**
- * Factory sites (release 0.7.0; owner 2026-11-10 08:17 “อนุมัติครับ” to boundary_source `osm_polygon_auto`, after the
- * owner's question 07:37 “ของเรา join ได้อาคารเล็กๆมานิดเดียวไม่ได้ทั้งกลุ่มอาคารทั้งหมดของโรงงาน ทำไงดี”).
+ * Factory sites (release 0.7.0; owner 2026-11-10 08:17 agreed to boundary_source `osm_polygon_auto`, after the
+ * owner's question 07:37 how to match the entire factory complex instead of just a small building).
  *
  * A registration whose published point lies in an OpenStreetMap factory area (man_made=works, landuse=industrial or an
  * industrial=* area; not an estate-wide area) that holds no other published point of this dataset carries its site:
