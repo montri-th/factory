@@ -246,3 +246,8 @@ never patched in `data/`.
 ## Counting the use of the page (release 0.11.16)
 
 When the page is left, one line of numbers goes to citymeter.pages.dev itself: which page, its language, a small or a wide screen, opened from another page of the site, by a link or by itself, first time, again or often, the seconds it was on screen, and how many times something was opened, found by typing, shared, kept, compared or followed (`js/shell/tally.js` holds the whole list). There is no name of a place in it, no words typed, no address, no code for a reader or a device, and no cookie; nothing ties one line to another. The lines are kept for up to three months, and totals after that. A line under the answer says so and turns it off for that browser; a browser that asks not to be tracked is not counted, and neither is a copy of the page on another site.
+
+## Clusters (release 0.11.17)
+
+- **What a cluster is.** Subdistricts that touch, where one value chain's share of all factories is at least 1.5 times its share of the country (three standard errors or more): 400 clusters hold 22,062 of the 57,982 factories read as one of 19 chains. Workers are those on the register. The page of industrial estates shows the 63 that hold an estate. From `data/market/clusters/factory.json` of CityMETER · Administrative Area (its DATA_METHOD, section 30). The outline is that of the subdistricts themselves; the name is a draft, after the district that holds most of it.
+- **What it does not say.** Standing near is an observation: nobody here is known to buy from anybody, and an address on a register is not always where the work is done. A cluster is no administrative or promotion area.
