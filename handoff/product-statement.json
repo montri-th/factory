@@ -3,7 +3,7 @@
   "schemaVersion": "1.5.0",
   "documentType": "product-statement",
   "productId": "citymeter-factory",
-  "productVersion": "0.11.20",
+  "productVersion": "0.11.21",
   "updatedOn": "2027-01-01",
   "dataset_id": "research.TH.factory",
   "productionDatasetCode": "factory",

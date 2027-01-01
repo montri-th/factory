@@ -121,3 +121,14 @@ test('D35 rule details and wiring: Shopping Center’s building-choice.js byte f
   assert.match(m, /shapeCmTile\(q\.tile, layer, \{[^}]*taken, osm: osmIndex/);
   assert.match(m, /setCredit\(cm\.kept > 0 \|\| cmHeights > 0\)/);
 });
+
+test('a grey CityMETER building under the coloured one of the open place is not drawn: its neighbour is, and the join still finds both', () => {
+  const layer = parseVectorTile(encodeTile([{name: 'building-detail', features: [
+    {properties: {height_m: '8.00'}, rings: [square(1700, 3000, 60)]}, {properties: {height_m: '8.00'}, rings: [square(1950, 3000, 60)]},
+  ]}])).layers['building-detail'];
+  const all = shapeCmTile(T, layer, {regions: [focus], radiusM: r, offsetM: d}), out = shapeCmTile(T, layer, {regions: [focus], hosts: [ll(square(1703, 3003, 57))], radiusM: r, offsetM: d});
+  assert.equal(all.features.length, 2); assert.equal(all.hosted, 0);
+  assert.equal(out.features.length, 1); assert.equal(out.hosted, 1); assert.equal(out.footprints.length, 2);
+  assert.ok(!out.features.some(f => f.id === all.features[0].id) && out.features[0].id === all.features[1].id, 'the one under the coloured building is the one left out');
+  assert.match(readText('js/massing.js'), /shapeCmTile\(q\.tile, layer, \{regions, hosts, radiusM, offsetM/);
+});
