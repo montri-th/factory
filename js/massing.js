@@ -582,17 +582,17 @@ export function shapeTile(tile, layer, {regions = [], hosts = [], radiusM, offse
  * them. Footprints carry `source: 'cm'` and are whole (never cut by a tile edge). Returns {features, footprints, kept,
  * away, shared, inParts, osmFirst}.
  */
-export function shapeCmTile(tile, layer, {regions = [], radiusM, offsetM, segments = 3, slot = 0, skipRings = [], taken = null, osm = null, seen = new Set(), near = null} = {}) {
+export function shapeCmTile(tile, layer, {regions = [], hosts = [], radiusM, offsetM, segments = 3, slot = 0, skipRings = [], taken = null, osm = null, seen = new Set(), near = null} = {}) {
   const features = [], footprints = [];
-  let kept = 0, away = 0, shared = 0, inParts = 0, osmFirst = 0, ordinal = 0;
-  if (!layer?.features?.length) return {features, footprints, kept, away, shared, inParts, osmFirst};
+  let kept = 0, away = 0, shared = 0, inParts = 0, osmFirst = 0, hosted = 0, ordinal = 0;
+  if (!layer?.features?.length) return {features, footprints, kept, away, shared, inParts, osmFirst, hosted};
   const extent = layer.extent || 4096;
   const mpu = metresPerTileUnit(tile, extent);
   const r = radiusM / mpu, d = offsetM / mpu;
   const toTile = ring => ring.map(([lon, lat]) => lonLatToTileUnits(lon, lat, tile, extent));
   const toLonLat = ring => ring.map(([px, py]) => tileToLonLat(px, py, tile, extent));
   const g = toGlobal(tile, extent);
-  const regionRings = regions.map(toTile);
+  const regionRings = regions.map(toTile), hostRings = hosts.map(toTile).map(ring => [ring, interiorOf(ring)]);
   const nearUnits = Array.isArray(near) && near.length >= 4 ? toTile(near) : null;
   const tb = tileBox(tile), skip = skipRings.filter(ring => boxesMeet(ringBox(ring), tb)).map(toTile);
   const gapUnits = (CM_GAP_M * scaleOf(tile)) / (mpu * extent); // CM_GAP_M in z14-frame units
@@ -618,13 +618,16 @@ export function shapeCmTile(tile, layer, {regions = [], radiusM, offsetM, segmen
       const shapedOuter = roundRing(offsetRing(poly.outer, d, 1), r, segments, {encloseOffset: d});
       const shapedHoles = poly.holes.map(h => roundRing(offsetRing(h, d, 1), r, segments, {encloseOffset: d}))
         .filter(h => Math.abs(signedArea(h)) > 0);
-      features.push({type: 'Feature', id, geometry: {type: 'Polygon', coordinates: [shapedOuter, ...shapedHoles].map(toLonLat)},
+      // The open place's own building is drawn in colour here: a grey one in the same walls would flicker through it. Its footprint stays for the join.
+      const host = hostRings.some(([ring, mid]) => pointInRing(at, ring) || pointInRing(mid, poly.outer));
+      if (host) hosted++;
+      else features.push({type: 'Feature', id, geometry: {type: 'Polygon', coordinates: [shapedOuter, ...shapedHoles].map(toLonLat)},
         properties: {source: 'cm', height: tall + HEIGHT_LIFT_M, base: 0, render_height: tall}});
       footprints.push({id, osmId: null, source: 'cm', outer, holes: poly.holes.map(toLonLat), height: tall, base: 0, tile: {x: tile.x, y: tile.y, z: tile.z}});
       kept++;
     }
   }
-  return {features, footprints, kept, away, shared, inParts, osmFirst};
+  return {features, footprints, kept, away, shared, inParts, osmFirst, hosted};
 }
 
 function ringBox(ring) {
@@ -929,7 +932,7 @@ export function installMassing(map, {sourceId = 'openmaptiles', beforeId, colors
     const cm = {requests: plan.requests.length, failed: cmLayers.filter(l => !l).length, truncated: plan.truncated, kept: 0, away: 0, shared: 0, inParts: 0, osmFirst: 0};
     const seen = new Set();
     for (const {q, layer} of drawnCm) {
-      const shaped = shapeCmTile(q.tile, layer, {regions, radiusM, offsetM, slot: q.slot, skipRings: partOutlines, taken, osm: osmIndex, seen, near: near?.ring || null});
+      const shaped = shapeCmTile(q.tile, layer, {regions, hosts, radiusM, offsetM, slot: q.slot, skipRings: partOutlines, taken, osm: osmIndex, seen, near: near?.ring || null});
       features.push(...shaped.features); footprints.push(...shaped.footprints);
       cm.kept += shaped.kept; cm.away += shaped.away; cm.shared += shaped.shared; cm.inParts += shaped.inParts; cm.osmFirst += shaped.osmFirst;
     }
