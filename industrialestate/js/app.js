@@ -27,7 +27,7 @@ import {buildMapStyle, basemapPalette, TILEJSON_URL, MASSING_BEFORE} from './she
 import {installMassing, outerRings, GEOJSON_MAXZOOM} from './massing.js';
 import {createBuildingUnitStore, cmTileUrl, CM_ATTRIBUTION} from './shell/building-units.js';
 import {applyPreset, fitPitched, presetFor} from './shell/camera.js';
-import {guardRetainedTiles, guardElevationFreeze, mapBudget, budgetPixelRatio, reloadOnContextLoss} from './shell/maplibre-guard.js';
+import {guardRetainedTiles, guardElevationFreeze, mapBudget, budgetPixelRatio, reloadOnContextLoss, mapTrouble} from './shell/maplibre-guard.js';
 import {buildBreadcrumb, renderBreadcrumb} from './shell/breadcrumb.js';
 import {rampLegendHTML} from './scales.js';
 import {cueImage, cueMarkup, seriesOf} from './cues.js';
@@ -617,7 +617,7 @@ async function startMap() {
   try { await loadMapLibrary(); el.hidden = true; initMap(); }
   catch (e) {
     el.hidden = false;
-    el.innerHTML = `<p>${T('โหลดแผนที่ไม่สำเร็จ ข้อมูล ตาราง และกราฟยังใช้งานได้', 'The map did not load; the data, the table and the charts still work')}</p><p class="hint">${esc(e.message || '')}</p><button type="button" class="btn">${T('ลองโหลดแผนที่ใหม่', 'Load the map again')}</button>`;
+    el.innerHTML = `<p>${T('โหลดแผนที่ไม่สำเร็จ ข้อมูล ตาราง และกราฟยังใช้งานได้', 'The map did not load; the data, the table and the charts still work')}</p><p class="hint">${esc(mapTrouble(e))}</p><button type="button" class="btn">${T('ลองโหลดแผนที่ใหม่', 'Load the map again')}</button>`;
     el.querySelector('button').onclick = event => { event.target.disabled = true; startMap(); };
     console.warn(e);
   }
