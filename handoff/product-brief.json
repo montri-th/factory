@@ -3,7 +3,7 @@
   "schemaVersion": "1.5.0",
   "documentType": "product-brief",
   "productId": "citymeter-factory",
-  "productVersion": "0.11.18",
+  "productVersion": "0.11.19",
   "updatedOn": "2027-01-01",
   "datasetCheckedOn": "2026-11-16",
   "language": "th",
@@ -531,8 +531,8 @@
       "p90": 8727,
       "p90Workers": 3008749,
       "p90Diw": 7175,
-      "points": 15654,
-      "persons": 6036,
+      "points": 15556,
+      "persons": 6755,
       "admin": {
         "name": 74045,
         "province": 2
@@ -762,6 +762,6 @@
     "site": "GitHub Pages from main /root",
     "handoff": "dist/CityMETER-Factory-Developer-Handoff.zip (START_HERE.md, RELEASE_RECEIPT.json, evidence/, source/)",
     "liveCheck": "npm run verify:live",
-    "cacheTag": "?v=20270101-r1 on every entry file and, through the import map in index.html, on every ES module; the frame files take the same tag from import.meta.url; bump it with package.json version (tests/release.test.js); icon fonts inside the stylesheets carry ?v=<first 8 hex of their SHA-256> (tests/icons.test.js)"
+    "cacheTag": "?v=20270101-r3 on every entry file and, through the import map in index.html, on every ES module; the frame files take the same tag from import.meta.url; bump it with package.json version (tests/release.test.js); icon fonts inside the stylesheets carry ?v=<first 8 hex of their SHA-256> (tests/icons.test.js)"
   }
 }

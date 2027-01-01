@@ -74,7 +74,7 @@ Not copied (meta.excludedFields): addresses, operator raw fields (MOI ONAME, the
 parent fields, researcher notes, human review fields, evidence and conflict flags, raw coordinates outside the screen, source
 record ids, logo URLs, private Drive or Sheet URLs, and every DIW export field except the FID and คนงานรวม.
 """
-import argparse, collections, csv, datetime, hashlib, json, math, os, re, sys, unicodedata
+import argparse, collections, csv, datetime, hashlib, importlib.util, json, math, os, re, sys, unicodedata
 
 P90_TAB = '18_WORKERS_P90'
 FACTORY_TAB = '02_FACTORIES_cols'
@@ -137,8 +137,29 @@ BASIS_KEYS = list(BASIS)
 POINT_OK = 'within_TH_bbox_unverified'
 # Private document hosts (spelled in parts so the tree carries no such link): never published as a source link.
 PRIVATE_HOSTS = tuple(f'{h}.{"google"}.com' for h in ('docs', 'drive'))
-# A natural person: a Thai title written straight onto the given name (นายสมชาย …), or an English title and a space.
-PERSON = re.compile(r'^\s*(?:(?:นางสาว|นาง|นาย|น\.ส\.|ด\.ช\.|ด\.ญ\.|ว่าที่\s*ร\.ต\.)\s*(?=[ก-ฮ])|(?:Mr|Mrs|Miss|Ms)\.?\s)', re.I)
+# A natural person: a title or a rank written onto a given name, and the rows a reader found (scripts/person_names.py, scripts/withheld-names.json).
+_spec = importlib.util.spec_from_file_location('person_names', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'person_names.py'))
+person_names = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(person_names)
+WITHHELD = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'withheld-names.json'), encoding='utf-8'))
+
+
+def published_names(fid, name, op):
+    """(name, operator, person) as the page may show them: no private person's name, no number or stroke standing where a name belongs."""
+    name, op = person_names.tidy(name), person_names.tidy(op)
+    def part(label, listed):
+        if label in WITHHELD['keep']:
+            return label, False
+        rest = '' if fid in listed else person_names.without_person(label)
+        return rest, bool(label) and not rest
+    shown, name_person = (WITHHELD['shown'][fid], False) if fid in WITHHELD['shown'] else part(name, WITHHELD['names'])
+    op, op_person = part(op, WITHHELD['operators'])
+    lettered = lambda x: x if re.search('[ก-ฮA-Za-z]', x) else ''
+    blank = not lettered(name)
+    shown, op = '' if blank else shown, lettered(op)
+    return shown, '' if same_name(op, shown or name) else op, name_person or (blank and op_person)
+
+
 SOURCES = [  # the public pages of the sources this product reads (99_SOURCE_FILES.source_url, public https only)
     ('DIW_factype2', 'ทะเบียนโรงงานจำพวก 2 ของกรมโรงงานอุตสาหกรรม (DIW Open Data)'),
     ('DIW_factype3', 'ทะเบียนโรงงานจำพวก 3 ของกรมโรงงานอุตสาหกรรม (DIW Open Data)'),
@@ -360,18 +381,13 @@ def main():
                 mismatch['name'] += 1
             if (q['moi_status_raw'] or '').strip() != (f['moi_location_status_raw'] or '').strip():
                 mismatch['moi'] += 1
-        name = (names[fid]['factory_name'] or '').strip()
-        op = (ops[fid]['operator_display_observed'] or '').strip()
-        blank = name in ('', '-')
-        name_person, op_person = bool(PERSON.match(name)), bool(PERSON.match(op))
         # A natural person's name is never published; a registration known only by a person's name (its own name, or no
         # name and a person as operator) is published without a name and without its point.
-        person = name_person or (blank and op_person)
+        name, op, person = published_names(fid, names[fid]['factory_name'] or '', ops[fid]['operator_display_observed'] or '')
         lat, lon = fnum(f['latitude_observed']), fnum(f['longitude_observed'])
         point = f['coordinate_quality'] == POINT_OK and lat is not None and lon is not None and not person
         rows.append({
-            'fid': fid, 'name': '' if name_person or blank else name,
-            'op': '' if op_person or op in ('', '-') or same_name(op, name) else op, 'person': person,
+            'fid': fid, 'name': name, 'op': op, 'person': person,
             'workers': workers, 'ws': ws, 'wOn': w_on, 'p90': q is not None or (ws == 'moi' and workers >= THRESHOLD), 'type': f['factory_type_code_raw'], 'group': type_group.get(f['factory_type_code_raw'], ''),
             'cls': CLASS_INDEX[f['functional_class']], 'fcls': f['factory_class_code_raw'], 'conf': f['classification_confidence'],
             'province': pc, 'district': d, 'admin': method, 'sub': (f['subdistrict'] or '').strip(),

@@ -1,7 +1,7 @@
 {
   "builtOn": "2026-11-16",
   "output": "factories.json",
-  "outputSha256": "ca774deb60e30429885cc2d73bec5a6ad796aeeeed1b323d10ded08e6dd1d713",
+  "outputSha256": "fd569b1d5800929b1d7f71b2f69141437fc0f63ed6b836e06e428ca1fde918d3",
   "counts": {
     "rows": 74047,
     "withWorkers": 74047,
@@ -22,8 +22,8 @@
     "p90": 8727,
     "p90Workers": 3008749,
     "p90Diw": 7175,
-    "points": 15654,
-    "persons": 6036,
+    "points": 15556,
+    "persons": 6755,
     "admin": {
       "name": 74045,
       "province": 2
