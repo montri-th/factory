@@ -21,7 +21,7 @@ everything from the data at run time, so these are fixtures, not constants.
 - **จุด** = พิกัดจากแหล่งที่ชีตตรวจว่าอยู่ในกรอบประเทศไทย (`within_TH_bbox_unverified`) ไม่ใช่ตำแหน่งโรงงานที่ยืนยันแล้ว มี 15,654 ทะเบียน แหล่งไม่มีพิกัดสำหรับทะเบียนส่วนใหญ่ (55,772 ทะเบียน) จุดที่อยู่นอกอำเภอของทะเบียนเอง (718 ทะเบียน) ไม่แสดง (“ไม่แสดงพิกัด”) และทะเบียนอยู่ในอำเภอตามทะเบียนเสมอ ทุกทะเบียนนับในยอดของพื้นที่ แม้ไม่มีจุด
 - **นิคม สวน เขตอุตสาหกรรม** = รายชื่อจากชีตวิจัยนิคมอุตสาหกรรม (106 รายการ ตรวจ 25–26 ต.ค. 2569) พร้อมลิงก์หน้าทางการและเดโม CityMETER Industrial Estate ไม่ได้บอกว่าโรงงานใดอยู่ในนิคม
 - **ขอบเขตนิคมและโรงงานรอบนิคม (0.6.0; 0.9.1)** = ตั้งแต่รุ่น 0.9.1 ขอบเขต OpenStreetMap 64 แห่งจากรูปต้นทาง 66 รูปตามรอบตรวจ R9 ของทะเบียนนิคม (`30_DEMO_COVERAGE_R9`, ตรวจ 10 พ.ย. 2569; นิคมที่มีหลายรูปวาดแยกกันและนับครั้งเดียว; คำกำกับแนว `display_label_th` อยู่ในแผงนิคม; พื้นที่บริบท 3 แห่งของ R9 ไม่แสดงใน Factory) ก่อนหน้านี้ 46 แห่งที่ทะเบียนวิจัยนิคมเลือกให้แสดงในเดโม (`DEMO_BOUNDARIES`, snapshot 25 ต.ค. 2569, © OpenStreetMap contributors, ODbL 1.0, ลดจุดที่ 6 ม.) เป็นเส้นบริบท ไม่ใช่ขอบเขตตามกฎหมาย · “โรงงานรอบนิคม ≤ 3 กม.” = ทะเบียนที่มีพิกัดเผยแพร่ห่างจากขอบเขตเป็นเส้นตรงไม่เกิน 3 กม. (จุดในขอบเขต = 0) วัดตอนสร้างข้อมูลกับขอบเขตเต็ม อ่านผ่านตัวกรองของหน้า (ยกเว้นจังหวัด) เป็นชุดตามระยะ ไม่ใช่สมาชิกนิคม · “ชื่อตรงกับทำเนียบ กนอ.” = ชื่อผู้ประกอบการของทะเบียนตรงกับรายชื่อในทำเนียบโรงงานในนิคมของ กนอ. (snapshot 4 พ.ย. 2569, `DEMO_FID_CANDIDATES`) จับคู่ด้วยชื่อเท่านั้น (`industrialestate/DATA_METHOD.md`) · 0.7.1: โลโก้และชื่ออังกฤษของนิคมตามรอบทบทวน R8 ของเดโมนิคม (เลิกใช้ภาพ Bluetech ที่เป็นของบริษัทอื่น) และ 15 กรอบที่พื้นที่ต่างจากพื้นที่ที่แหล่งระบุเกิน 15% อาจไม่ครบหรือรวมพื้นที่อื่น ชุดรอบนิคมของกรอบเหล่านั้นจึงอาจขาดหรือเกิน (ดู “เทียบพื้นที่” ในเดโมนิคม)
-- **ผู้ประกอบการบุคคลธรรมดา** = ทะเบียนที่ชื่อเป็นชื่อบุคคล (6,036 ทะเบียน) แสดงโดยไม่มีชื่อและไม่มีจุด ยังนับในยอดของพื้นที่
+- **ผู้ประกอบการบุคคลธรรมดา** = ทะเบียนที่ชื่อเป็นชื่อบุคคล (6,755 ทะเบียน) แสดงโดยไม่มีชื่อและไม่มีจุด ยังนับในยอดของพื้นที่
 - **โรงงานใกล้เคียง** = ทะเบียนหมวดอุตสาหกรรมเดียวกัน คนงานครึ่งเท่าถึงสองเท่า (ทุกขนาดเมื่อทะเบียนนั้นไม่มีตัวเลขคนงานหรือระบุ 0 คน) ในระยะตรง 3 กม. จากจุด เรียงใกล้ก่อน เป็นรายชื่อเริ่มต้นสำหรับเทียบ ไม่ใช่ห่วงโซ่อุปทานหรือคู่แข่งที่ยืนยันแล้ว
 - **อาคาร** = อาคารบนแผนที่ (CityMETER Building V4 หรือ OpenStreetMap ตามพื้นที่) ความสูง “สูงราว” เป็นค่าประมาณ “โรงงานในอาคารนี้” = จุดของทะเบียนอยู่ในขอบอาคาร เมื่อจุดไม่อยู่ในอาคารใด มุมมองอาคารเปิดที่อาคารใกล้จุดที่สุด (≤ 300 ม. ไม่มีก็ ≤ 800 ม.) เป็นการเลือกมุมกล้องเท่านั้น
 - **ทั้งโรงงาน N อาคาร (ไซต์, 0.7.0)** = อาคาร CityMETER Building V4 ในกรอบพื้นที่โรงงานของ OpenStreetMap (`man_made=works`) ที่จุดของทะเบียนนี้ตกอยู่ และไม่มีจุดของทะเบียนอื่นในชุดนี้ในกรอบ (ข้อมูล OSM ถึง 6 พ.ย. 2569, © OpenStreetMap contributors, ODbL) ตรวจด้วยกฎอัตโนมัติ แล้วสุ่มเทียบภาพดาวเทียม (ผิด 2 จาก 45) ไม่ใช่โฉนด เนื้อที่ หรือกรรมสิทธิ์ และไม่ได้บอกว่าในกรอบมีโรงงานกี่แห่ง ทะเบียนที่ไม่มีไซต์ใช้อาคารใกล้จุดเหมือนเดิม (§4.1)
@@ -86,13 +86,13 @@ leaves the row at province level (`province`, 2 rows). The source point never de
 (17,392 registrations; the sources have no point for 55,772 and an unusable one for 883), rounded to 5 decimals, and only
 when the point falls inside the registration's own district outline: 585 points in another district, 128 in another province
 and 5 outside every outline are withheld (`row.off`, `meta.checks.pointWithheld`). Points of registrations known only by a
-natural person's name (1,020 of them had one) are not published. 15,654 rows carry a point; the others count in their
+natural person's name (1,118 of them had one) are not published. 15,556 rows carry a point; the others count in their
 district and are listed in panels and the table without a symbol.
 
 ## 4.1 Sites (release 0.7.0)
 
 Owner 2026-11-10 08:17 approved boundary_source `osm_polygon_auto` for this dataset. Built from the Geofabrik extract
-`thailand-261106.osm.pbf` (OSM data to 2026-11-06 21:21:21 UTC) and the 15,654 published points:
+`thailand-261106.osm.pbf` (OSM data to 2026-11-06 21:21:21 UTC) and the 15,654 points published then:
 
 1. **Area:** the smallest OpenStreetMap area holding the point that is `man_made=works`, `landuse=industrial` or
    `industrial=*`, not a building, not estate-wide (no estate word in its names; not the same area as one of the 46 estate
@@ -257,3 +257,9 @@ When the page is left, one line of numbers goes to citymeter.pages.dev itself: w
 - **The whole country first.** Every record with what a view of the country needs: its name, its area, its figures, and its point rounded to two decimals of a degree (about 1 km). Counts, lists, searches and shared links read this file alone.
 - **The rest by province.** The exact point and what only the record's own panel says come when a reader opens a record, a province or a district, or moves the map close enough for a kilometre to be seen (zoom 9). A record opens on its exact point; subdistricts are counted on exact points.
 - **Nothing is dropped.** The file in this repository is whole. Where the site is put together it is divided and proved to make the same register again; a part of another release is never mixed in.
+
+## Names of private persons (release 0.11.19)
+
+- **What is withheld.** A registration whose factory name is the name of a private person, or that has no name and a person as its operator: the page says “ผู้ประกอบการบุคคลธรรมดา” and shows no point. 6,755 of the 74,047 registrations; they still count in their district. A company, a shop or a foundation named after someone keeps its name.
+- **The rule (widened on 1 January 2027).** `scripts/person_names.py` reads a title or a rank written onto a given name and, after a space, a surname. 143 names and operators without a title were found by reading and are listed by registration number in `scripts/withheld-names.json`, never by the name. `tests/person-names.js` holds the same patterns, and the tests fail when a label looks like a person's.
+- **Again after a build.** `scripts/build-data.py` uses the same functions; `python3 -I scripts/withhold-names.py` applies them to the published files without the exports.

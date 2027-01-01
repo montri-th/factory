@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {load, readJSON, frameFiles, sha256} from './helpers.js';
+import {namesPerson} from './person-names.js';
 import {hasPoint, filterRows, summarize, rowValue, unitWords, sizeOf, pinSizeOf, SIZE_BANDS, SIZE_FILTERS, NO_FIGURE, PERSON_LABEL, SCOPE, lensOf, classMixOf} from '../js/model.js';
 
-// A natural person's name as the build screens it (scripts/build-data.py#PERSON).
-const PERSON = /^\s*(?:(?:นางสาว|นาง|นาย|น\.ส\.|ด\.ช\.|ด\.ญ\.|ว่าที่\s*ร\.ต\.)\s*(?=[ก-ฮ])|(?:Mr|Mrs|Miss|Ms)\.?\s)/i;
+// A natural person's name as the build screens it (scripts/person_names.py); the labels that only look like one are named in scripts/withheld-names.json.
 
 test('factories.json decodes to every FID of 02_FACTORIES, nothing dropped, FIDs unique', () => {
   const {raw, data} = load();
@@ -122,10 +122,16 @@ test('privacy: no natural person’s name is published; such a registration read
   const persons = data.rows.filter(r => r.person);
   assert.equal(persons.length, raw.meta.counts.persons);
   assert.ok(persons.every(r => r.name === '' && r.title === PERSON_LABEL));
+  const keep = new Set(readJSON('scripts/withheld-names.json').keep);
   for (const r of data.rows) {
-    assert.ok(!PERSON.test(r.name), `${r.id}: name`);
-    assert.ok(!PERSON.test(r.op), `${r.id}: operator label`);
+    assert.ok(!namesPerson(r.name) || keep.has(r.name), `${r.id}: name`);
+    assert.ok(!namesPerson(r.op), `${r.id}: operator label`);
   }
+  // the names of the plants near an estate follow (the Industrial Estate page)
+  for (const [fid, name] of readJSON('industrialestate/data/around.json').rows) assert.ok(!namesPerson(name), `${fid}: a plant near an estate`);
+  // what the rule must see: every title, a given name that begins with a leading vowel, a rank, «by» someone
+  for (const s of ['นายเอก มั่นคง', 'นางแก้วตา ใจดี', 'น.ส.ไพลิน งามตา', 'นายสมมติ ตัวอย่าง', 'พ.ต.อ.สมมติ ตัวอย่าง', 'ว่าที่ร้อยตรีสมมติ ตัวอย่าง', 'บริษัท ตัวอย่าง จำกัด โดย นายสมมติ ตัวอย่าง', 'ตัวอย่างค้าไม้ (นายเอก มั่นคง)']) assert.ok(namesPerson(s), s);
+  for (const s of ['บริษัท นายเหมือง จำกัด', 'นางรอง', 'โรงกลึงนางรอง การช่าง', 'ศ.ตัวอย่าง การค้า']) assert.ok(!namesPerson(s), s);
   for (const k of ['address', 'operator_name_moi_raw', 'historical_operator_name_2025', 'human_notes', 'names and points of natural-person operators'])
     assert.ok(raw.meta.excludedFields.includes(k), k);
 });
